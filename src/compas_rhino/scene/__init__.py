@@ -5,58 +5,60 @@ When working in Rhino, :class:`compas.scene.SceneObject` will automatically use 
 """
 # ruff: noqa: F401
 
-from compas.plugins import plugin
-from compas.scene import register
-
+from compas.datastructures import Graph
+from compas.datastructures import Mesh
+from compas.datastructures import VolMesh
+from compas.geometry import Box
+from compas.geometry import Brep
+from compas.geometry import Capsule
 from compas.geometry import Circle
+from compas.geometry import Cone
+from compas.geometry import Curve
+from compas.geometry import Cylinder
 from compas.geometry import Ellipse
 from compas.geometry import Frame
 from compas.geometry import Line
+from compas.geometry import PlanarRegion
 from compas.geometry import Plane
 from compas.geometry import Point
+from compas.geometry import Pointcloud
 from compas.geometry import Polygon
-from compas.geometry import Polyline
-from compas.geometry import Vector
-from compas.geometry import Box
-from compas.geometry import Capsule
-from compas.geometry import Cone
-from compas.geometry import Cylinder
+from compas.geometry import PolygonalSurface
 from compas.geometry import Polyhedron
+from compas.geometry import Polyline
 from compas.geometry import Sphere
-from compas.geometry import Torus
-from compas.geometry import Curve
 from compas.geometry import Surface
-from compas.geometry import Brep
-
-from compas.datastructures import Mesh
-from compas.datastructures import Graph
-from compas.datastructures import VolMesh
+from compas.geometry import Torus
+from compas.geometry import Vector
+from compas.plugins import plugin
+from compas.scene import register
 
 import compas_rhino
 
-from .sceneobject import RhinoSceneObject
-from .circleobject import RhinoCircleObject
-from .ellipseobject import RhinoEllipseObject
-from .frameobject import RhinoFrameObject
-from .lineobject import RhinoLineObject
-from .planeobject import RhinoPlaneObject
-from .pointobject import RhinoPointObject
-from .polygonobject import RhinoPolygonObject
-from .polylineobject import RhinoPolylineObject
-from .vectorobject import RhinoVectorObject
 from .boxobject import RhinoBoxObject
 from .brepobject import RhinoBrepObject
 from .capsuleobject import RhinoCapsuleObject
+from .circleobject import RhinoCircleObject
 from .coneobject import RhinoConeObject
-from .cylinderobject import RhinoCylinderObject
-from .polyhedronobject import RhinoPolyhedronObject
-from .sphereobject import RhinoSphereObject
-from .torusobject import RhinoTorusObject
-from .meshobject import RhinoMeshObject
-from .graphobject import RhinoGraphObject
-from .volmeshobject import RhinoVolMeshObject
 from .curveobject import RhinoCurveObject
+from .cylinderobject import RhinoCylinderObject
+from .ellipseobject import RhinoEllipseObject
+from .frameobject import RhinoFrameObject
+from .graphobject import RhinoGraphObject
+from .lineobject import RhinoLineObject
+from .meshobject import RhinoMeshObject
+from .planeobject import RhinoPlaneObject
+from .pointcloudobject import RhinoPointcloudObject
+from .pointobject import RhinoPointObject
+from .polygonobject import RhinoPolygonObject
+from .polyhedronobject import RhinoPolyhedronObject
+from .polylineobject import RhinoPolylineObject
+from .sceneobject import RhinoSceneObject
+from .sphereobject import RhinoSphereObject
 from .surfaceobject import RhinoSurfaceObject
+from .torusobject import RhinoTorusObject
+from .vectorobject import RhinoVectorObject
+from .volmeshobject import RhinoVolMeshObject
 
 
 @plugin(category="drawing-utils", pluggable_name="clear", requires=["Rhino"])
@@ -76,6 +78,7 @@ def register_scene_objects():
     register(Frame, RhinoFrameObject, context="Rhino")
     register(Line, RhinoLineObject, context="Rhino")
     register(Plane, RhinoPlaneObject, context="Rhino")
+    register(Pointcloud, RhinoPointcloudObject, context="Rhino")
     register(Point, RhinoPointObject, context="Rhino")
     register(Polygon, RhinoPolygonObject, context="Rhino")
     register(Polyline, RhinoPolylineObject, context="Rhino")
@@ -84,6 +87,8 @@ def register_scene_objects():
     register(Capsule, RhinoCapsuleObject, context="Rhino")
     register(Cone, RhinoConeObject, context="Rhino")
     register(Cylinder, RhinoCylinderObject, context="Rhino")
+    register(PlanarRegion, RhinoPolyhedronObject, context="Rhino")
+    register(PolygonalSurface, RhinoPolyhedronObject, context="Rhino")
     register(Polyhedron, RhinoPolyhedronObject, context="Rhino")
     register(Sphere, RhinoSphereObject, context="Rhino")
     register(Torus, RhinoTorusObject, context="Rhino")

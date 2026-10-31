@@ -1,25 +1,22 @@
 # Deferred migration work
 
-## COMPAS 3.x
+## Release and installation
 
-- Migrate imports of removed COMPAS internals such as `compas._os` and audit all
-  public geometry and scene API changes against the target COMPAS branch.
-- Adapt plugin implementations to COMPAS 3.x plugin signatures and metadata-based
-  discovery. Register entry points only once imports are safe outside the host;
-  the recovered `__all_plugins__` declarations serve the historical loader.
-- Replace backend-specific Brep subclasses with operations on the shared COMPAS Brep class.
-- Update curve, surface, NURBS layout, conversion, and scene adapters for COMPAS 3.x.
-- Decouple the historical Rhino installer default package list from Grasshopper.
-- Set an independent release version and synchronize package `__version__`,
-  project metadata, dependency bounds, and release notes when migration is complete.
-- Validate a host/Python version matrix compatible with the Python 3.12+ floor;
-  historical host constants and installers do not establish current support.
+- Set an independent release version and synchronize metadata, `__version__`,
+  dependency bounds, and release notes. Development versions are now `3.0.0.dev0`; select and publish the final
+  candidate versions in dependency order.
+- Validate clean host installations, upgrades, and packaged assets. Live source
+  imports and temporary filesystem tests do not establish installer support.
+- Validate additional host versions with Python 3.9+.
+- Configure release remotes and trusted publishing before publishing.
 
-## Validation and documentation
+## Remaining API and documentation work
 
-- Run integration tests inside Rhino, covering conversions, scene objects,
-  transformations, installation, and plugin registration.
-- Migrate archived Sphinx pages and source docstrings to MkDocs-compatible Markdown.
+- Expand the operation-level backend tests beyond the cases in
+  `tests/test_compas3.py`; see [migration notes](docs/migration.md) for gaps.
+- Migrate archived Sphinx pages and remaining source docstrings to Markdown.
 - Expand Ruff coverage to restored sources as they are modernized.
-- Configure the eventual Git hosting remote and PyPI trusted publisher, verify
-  package-name ownership, and enable the protected `pypi` environment before release.
+- Complete optional NURBS fills/STEP operations and Brep healing/classification.
+- Define compound solids with nested cavity shells; current topology exposes
+  connected native shells and independently closed components.
+- Audit historical installer defaults and the dependency on GH assets.

@@ -1,0 +1,194 @@
+"""Behavior tests to run inside the CAD host against COMPAS 3."""
+
+import compas.geometry as g
+import pytest
+from compas.datastructures import Graph
+from compas.datastructures import Mesh
+from compas.datastructures import VolMesh
+from compas.scene import SceneObject
+
+pytest.importorskip("Rhino")
+
+
+def specimens():
+    points = [[0, 0, 0], [2, 0, 0], [2, 2, 0], [0, 2, 0]]
+    return [
+        g.Point(0, 0, 0),
+        g.Vector(1, 0, 0),
+        g.Frame.worldXY(),
+        g.Plane.worldXY(),
+        g.Line(points[0], points[1]),
+        g.Polyline(points),
+        g.Polygon(points),
+        g.Pointcloud(points),
+        g.Arc(1, 0, 1),
+        g.Circle(1),
+        g.Ellipse(2, 1),
+        g.Bezier(points),
+        g.LineCurve(points[0], points[1]),
+        g.Hyperbola(2, 1),
+        g.Parabola(1),
+        g.Box(1),
+        g.Sphere(1),
+        g.Cone(1, 2),
+        g.Cylinder(1, 2),
+        g.Capsule(1, 2),
+        g.Torus(2, 1),
+        g.Polyhedron.from_platonicsolid(6),
+        g.PolygonalSurface(points, [[0, 1, 2, 3]]),
+        g.PlanarRegion(points),
+        g.PlanarSurface(),
+        g.SphericalSurface(1),
+        g.CylindricalSurface(1),
+        g.ConicalSurface(1, 2),
+        g.ToroidalSurface(2, 1),
+        Mesh.from_vertices_and_faces(points, [[0, 1, 2, 3]]),
+        Graph.from_nodes_and_edges(points, [[0, 1], [1, 2]]),
+        VolMesh.from_meshgrid(nx=1, ny=1, nz=1),
+    ]
+
+
+@pytest.mark.parametrize("item", specimens(), ids=lambda item: type(item).__name__)
+def test_draw_compas3_geometry(item):
+    before = item.__data__
+    obj = SceneObject(item=item, context="Rhino")
+    try:
+        drawn = obj.draw()
+        assert drawn
+        assert item.__data__ == before
+    finally:
+        import scriptcontext as sc
+
+        for guid in obj.guids:
+            sc.doc.Objects.Delete(guid, True)
+
+
+def test_nurbs_surface_weighted_rectangular_roundtrip():
+    from compas.data import json_dumps
+    from compas.data import json_loads
+
+    surface = g.NurbsSurface.from_parameters(
+        [[[0, 0, 0], [1, 0, 1], [2, 0, 0]], [[0, 3, 0], [1, 3, 2], [2, 3, 0]]],
+        [[1, 2, 1], [1, 2, 1]],
+        [0, 1],
+        [0, 1],
+        [3, 3],
+        [2, 2],
+        2,
+        1,
+    )
+    restored = json_loads(json_dumps(surface))
+    assert type(restored) is g.NurbsSurface
+    assert len(restored.control_points) == 2
+    assert len(restored.control_points[0]) == 3
+    assert restored.weights == surface.weights
+    assert restored.mults_u == [3, 3]
+    assert restored.mults_v == [2, 2]
+    for u, v in [(0, 0), (0.2, 0.7), (1, 1)]:
+        assert list(restored.point_at(u, v)) == pytest.approx(list(surface.point_at(u, v)))
+
+
+def test_brep_roundtrip_copy_transform_and_topology():
+    from compas.data import json_dumps
+    from compas.data import json_loads
+
+    brep = g.Brep.from_box(g.Box(1))
+    restored = json_loads(json_dumps(brep))
+    assert type(restored) is g.Brep
+    assert restored.is_valid
+    assert restored.volume == pytest.approx(1)
+    assert len(restored.vertices) == 8
+    assert len(restored.faces) == 6
+    clone = restored.copy()
+    restored.transform(g.Translation.from_vector([2, 0, 0]))
+    assert list(clone.centroid) == pytest.approx([0, 0, 0])
+    assert list(restored.centroid) == pytest.approx([2, 0, 0])
+    assert restored.to_tesselation()[0].number_of_faces() > 0
+
+
+@pytest.mark.parametrize("operation, expected", [("union", 1.671875), ("difference", 0.671875), ("intersection", 0.328125)])
+def test_mesh_boolean_volume(operation, expected):
+    first = g.Box(1).tessellation.to_vertices_and_triangles()
+    second = g.Box(1, frame=g.Frame([0.5, 0.25, 0.125], [1, 0, 0], [0, 1, 0])).tessellation.to_vertices_and_triangles()
+    vertices, faces = getattr(g, "boolean_" + operation + "_mesh_mesh")(A=first, B=second)
+    assert all(len(face) == 3 for face in faces)
+    assert Mesh.from_vertices_and_faces(vertices, faces).volume() == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "factory, shape",
+    [
+        ("from_box", g.Box(1)),
+        ("from_sphere", g.Sphere(1)),
+        ("from_cylinder", g.Cylinder(1, 2)),
+        ("from_cone", g.Cone(1, 2)),
+        ("from_torus", g.Torus(2, 0.5)),
+    ],
+)
+def test_brep_primitive_roundtrip(factory, shape):
+    from compas.data import json_dumps
+    from compas.data import json_loads
+
+    original = getattr(g.Brep, factory)(shape)
+    restored = json_loads(json_dumps(original))
+    assert restored.is_valid
+    assert restored.volume == pytest.approx(original.volume)
+
+
+def test_parent_transform_changes_are_visible_on_redraw():
+    from compas.scene import Scene
+
+    scene = Scene(context="Rhino")
+    parent = scene.add_group("parent")
+    point = g.Point(0, 0, 0)
+    obj = scene.add(point, parent=parent)
+    for x in [2, 4]:
+        parent.transformation = g.Translation.from_vector([x, 0, 0])
+        try:
+            drawn = obj.draw()
+            import scriptcontext as sc
+
+            location = sc.doc.Objects.Find(drawn[0]).Geometry.Location
+            assert [location.X, location.Y, location.Z] == pytest.approx([x, 0, 0])
+        finally:
+            for guid in obj.guids:
+                sc.doc.Objects.Delete(guid, True)
+    assert list(point) == [0, 0, 0]
+
+
+def test_disconnected_brep_topology():
+    import Rhino
+
+    first = g.Brep.from_box(g.Box(1))
+    second = g.Brep.from_box(g.Box(1, frame=g.Frame([3, 0, 0], [1, 0, 0], [0, 1, 0])))
+    native = Rhino.Geometry.Brep()
+    native.Append(first.native_brep)
+    native.Append(second.native_brep)
+    compound = g.Brep.from_native(native)
+    assert len(compound.shells) == 2
+    assert len(compound.solids) == 2
+    assert all(solid.volume == pytest.approx(1) for solid in compound.solids)
+
+
+def test_core_brep_shared_topology_and_adjacency():
+    brep = g.Brep.from_box(g.Box(1))
+    vertex = brep.vertices[0]
+    assert len(brep.vertex_edges(vertex)) == 3
+    assert len(brep.vertex_neighbors(vertex)) == 3
+    assert len(brep.vertex_faces(vertex)) == 3
+    assert all(isinstance(face, g.BrepFace) for face in brep.faces)
+    brep.transform(g.Translation.from_vector([3, 0, 0]))
+    assert brep.vertices[0] is not vertex
+    assert len(brep.vertex_neighbors(brep.vertices[0])) == 3
+
+
+def test_cylinder_conversion_keeps_its_center():
+    import Rhino
+
+    from compas_rhino.conversions import cylinder_to_rhino
+
+    for frame in [g.Frame.worldXY(), g.Frame([4, 5, 6], [0, 1, 0], [0, 0, 1])]:
+        cylinder = g.Cylinder(2, 6, frame=frame)
+        native = cylinder_to_rhino(cylinder).ToBrep(True, True)
+        center = Rhino.Geometry.VolumeMassProperties.Compute(native).Centroid
+        assert [center.X, center.Y, center.Z] == pytest.approx(list(frame.point))

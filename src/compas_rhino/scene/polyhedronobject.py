@@ -1,6 +1,6 @@
 import scriptcontext as sc  # type: ignore
-
 from compas.scene import GeometryObject
+
 from compas_rhino.conversions import transformation_to_rhino
 from compas_rhino.conversions import vertices_and_faces_to_rhino
 
@@ -20,8 +20,7 @@ class RhinoPolyhedronObject(RhinoSceneObject, GeometryObject):
 
         """
         attr = self.compile_attributes()
-        vertices = [list(vertex) for vertex in self.geometry.vertices]
-        faces = self.geometry.faces
+        vertices, faces = self.geometry.to_vertices_and_faces()
         geometry = vertices_and_faces_to_rhino(vertices, faces)
         geometry.Transform(transformation_to_rhino(self.worldtransformation))
 

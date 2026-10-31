@@ -1,6 +1,5 @@
 import Rhino  # type: ignore
 import scriptcontext as sc  # type: ignore
-
 from compas.geometry import Box
 from compas.geometry import Cone
 from compas.geometry import Cylinder
@@ -102,9 +101,7 @@ def cylinder_to_rhino(cylinder):
     :rhino:`Rhino.Geometry.Cylinder`
 
     """
-    circle = cylinder.circle.copy()
-    circle.frame.point += circle.frame.zaxis * (-0.5 * cylinder.height)
-    return Rhino.Geometry.Cylinder(circle_to_rhino(circle), cylinder.height)
+    return Rhino.Geometry.Cylinder(circle_to_rhino(cylinder.circle), cylinder.height)
 
 
 def cylinder_to_rhino_brep(cylinder):
@@ -230,7 +227,7 @@ def sphere_to_compas(sphere):
     :class:`compas.geometry.Sphere`
 
     """
-    return Sphere(point_to_compas(sphere.Center), sphere.Radius)
+    return Sphere(sphere.Radius, frame=plane_to_compas_frame(sphere.EquatorialPlane))
 
 
 def cone_to_compas(cone):

@@ -1,22 +1,29 @@
 # Installation
 
-The standalone package requires Python 3.12+ and COMPAS `>=2.15,<3`.
-Rhino features must run with the host application's Python/.NET APIs available.
-The historical installers and host version constants have not been revalidated
-for this Python baseline. See the repository's TODO.md before attempting a deployment.
+This package requires Python 3.9+ and COMPAS `>=3.0.0.dev0,<4`.
+Rhino features must run inside the application with its Python APIs available.
+See [migration notes](migration.md) for tested host versions and API limitations.
 
-For local development, clone this repository and run:
+## Current development checkout
+
+Core and bindings advertise `3.0.0.dev0`. Resolve the local projects together:
 
 ```bash
-python -m pip install -e ".[dev,docs]"
+python -m pip install -e ../compas.remove-future-fix -e ".[dev,docs]"
+```
+
+Use the Python executable belonging to the intended environment. For coordinated
+profiles and candidate wheel qualification, see the sibling framework repository's
+`docs/development.md`. Release installs require publishing the candidate versions.
+
+```bash
 invoke test
 invoke lint
 invoke build
 invoke docs
 ```
 
-
-
-Do not install similarly named PyPI packages to substitute for application APIs.
-Host smoke tests skip when the application is unavailable; full integration
-validation must run inside the selected host and Python version.
+Host tests skip outside the application. Run `tests/test_compas3.py` inside the
+host to validate drawing and geometry integration. Historical installers and
+packaged host assets still require clean-install validation; see `TODO.md`.
+Do not substitute similarly named packages for the application's APIs.

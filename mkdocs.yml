@@ -7,3 +7,4 @@ nav:
   - Installation: installation.md
   - Modules: modules.md
   - History and migration: history.md
+  - COMPAS 3 migration: migration.md

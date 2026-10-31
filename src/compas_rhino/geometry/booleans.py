@@ -1,5 +1,4 @@
 import Rhino  # type: ignore
-
 from compas.plugins import plugin
 
 
@@ -98,13 +97,16 @@ def _boolean_operation(A, B, method):
     result = method(mesh_a, mesh_b)
 
     # Rhino SDK returns None on failure
-    if not result:
-        return None
+    if result is None:
+        raise RuntimeError("Rhino mesh boolean failed.")
 
     vertices = []
     faces = []
 
     for mesh in result:
+        mesh.Faces.ConvertQuadsToTriangles()
+        mesh.Vertices.CombineIdentical(True, True)
+        mesh.Vertices.CullUnused()
         for face in mesh.Faces:
             reindexed_face = [v + len(vertices) for v in (face.A, face.B, face.C)]
             faces.append(reindexed_face)

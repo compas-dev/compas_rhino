@@ -1,11 +1,14 @@
+from math import isfinite
+
 import Rhino  # type: ignore
 import scriptcontext as sc  # type: ignore
-
 from compas.geometry import Arc
+from compas.geometry import Bezier
 from compas.geometry import Circle
 from compas.geometry import Curve
 from compas.geometry import Ellipse
 from compas.geometry import Line
+from compas.geometry import LineCurve
 from compas.geometry import NurbsCurve
 from compas.geometry import Polyline
 
@@ -164,7 +167,7 @@ def arc_to_rhino(arc):
     return Rhino.Geometry.Arc(circle, angle_interval)
 
 
-def curve_to_rhino(curve):
+def curve_to_rhino(curve, domain=None):
     """Convert a COMPAS curve to a Rhino curve.
 
     Parameters
@@ -176,7 +179,27 @@ def curve_to_rhino(curve):
     :rhino:`Rhino.Geometry.Curve`
 
     """
-    return curve.rhino_curve
+    if isinstance(curve, NurbsCurve):
+        return curve.native_curve.DuplicateCurve()
+    if isinstance(curve, LineCurve):
+        return line_to_rhino_curve(Line(curve.start, curve.end))
+    if isinstance(curve, Line):
+        return line_to_rhino_curve(curve)
+    if isinstance(curve, Polyline):
+        return polyline_to_rhino_curve(curve)
+    if isinstance(curve, Circle):
+        return circle_to_rhino_curve(curve)
+    if isinstance(curve, Ellipse):
+        return ellipse_to_rhino_curve(curve)
+    if isinstance(curve, Arc):
+        return arc_to_rhino(curve).ToNurbsCurve()
+    if isinstance(curve, Bezier):
+        return Rhino.Geometry.BezierCurve([point_to_rhino(p) for p in curve.points]).ToNurbsCurve()
+    try:
+        return curve.native_curve.DuplicateCurve()
+    except AttributeError:
+        domain = domain if domain is not None else (curve.domain if all(isfinite(t) for t in curve.domain) else (-1.0, 1.0))
+        return polyline_to_rhino_curve(curve.to_polyline(domain=domain))
 
 
 # =============================================================================

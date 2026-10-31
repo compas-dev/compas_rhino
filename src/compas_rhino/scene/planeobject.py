@@ -1,7 +1,7 @@
 import scriptcontext as sc  # type: ignore
-
 from compas.geometry import Frame
 from compas.scene import GeometryObject
+
 from compas_rhino.conversions import point_to_rhino
 from compas_rhino.conversions import transformation_to_rhino
 from compas_rhino.conversions import vertices_and_faces_to_rhino
@@ -41,7 +41,7 @@ class RhinoPlaneObject(RhinoSceneObject, GeometryObject):
             The GUIDs of the created Rhino objects.
 
         """
-        frame = Frame.from_plane(self._item)
+        frame = Frame.from_plane(self.item)
 
         guids = [
             sc.doc.Objects.AddLine(

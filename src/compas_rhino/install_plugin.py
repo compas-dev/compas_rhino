@@ -1,9 +1,9 @@
-import imp
+import importlib.util
 import os
 
 import compas_rhino
-from compas._os import create_symlinks
-from compas._os import remove_symlinks
+from compas_rhino._filesystem import create_symlinks
+from compas_rhino._filesystem import remove_symlinks
 
 from .install import install as install_packages
 
@@ -114,7 +114,9 @@ def install_plugin(plugin, version=None):
     if not os.path.isfile(plugin_info):
         raise Exception("The plugin does not contain plugin info.")
 
-    __plugin__ = imp.load_source("__plugin__", plugin_info)
+    spec = importlib.util.spec_from_file_location("__plugin__", plugin_info)
+    __plugin__ = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(__plugin__)
 
     if not __plugin__.id:
         raise Exception("Plugin id is not set.")

@@ -1,8 +1,11 @@
-import Rhino.Geometry  # type: ignore  # noqa: F401
-import scriptcontext as sc  # type: ignore
+from typing import Callable  # noqa: F401
+from typing import Type  # noqa: F401
+from typing import Union  # noqa: F401
 
 import compas
 import compas.geometry  # noqa: F401
+import Rhino.Geometry  # type: ignore  # noqa: F401
+import scriptcontext as sc  # type: ignore
 from compas.datastructures import Mesh
 from compas.geometry import Brep
 from compas.tolerance import TOL
@@ -14,11 +17,6 @@ from .shapes import cone_to_compas
 from .shapes import cylinder_to_compas
 from .shapes import sphere_to_compas
 from .surfaces import surface_to_compas
-
-if not compas.IPY:
-    from typing import Callable  # noqa: F401
-    from typing import Type  # noqa: F401
-    from typing import Union  # noqa: F401
 
 # =============================================================================
 # To Rhino
@@ -38,7 +36,7 @@ def brep_to_rhino(brep):
     :rhino:`Rhino.Geometry.Brep`
 
     """
-    return brep.native_brep
+    return brep.native_brep.DuplicateBrep()
 
 
 # =============================================================================

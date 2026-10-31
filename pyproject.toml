@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "compas_rhino"
-version = "2.15.0"
+version = "3.0.0.dev0"
 description = "Rhino integration for the COMPAS framework"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.9"
 license = {file = "LICENSE"}
 authors = [{name = "COMPAS Association"}]
 keywords = ["compas", "architecture", "engineering", "rhino"]
@@ -15,13 +15,13 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.9",
     "Topic :: Scientific/Engineering",
 ]
-dependencies = ["compas>=2.15,<3"]
+dependencies = ["compas>=3.0.0.dev0,<4"]
 
 [project.optional-dependencies]
-dev = ["build", "invoke", "pytest", "ruff", "twine"]
+dev = ["build", "invoke", "pytest", "ruff", "twine", "tomli; python_version < '3.11'"]
 docs = ["mkdocs>=1.6,<2"]
 
 [tool.setuptools]
@@ -43,7 +43,7 @@ addopts = ["-ra", "--strict-markers", "--tb=short"]
 
 [tool.ruff]
 line-length = 179
-target-version = "py312"
+target-version = "py39"
 # The recovered sources are intentionally unchanged; expand lint coverage during migration.
 include = ["tasks.py", "tests/**/*.py", "scripts/**/*.py", "src/compas_rhino/brep_codec/**/*.py"]
 
@@ -52,3 +52,8 @@ select = ["E", "F", "I"]
 
 [tool.ruff.lint.isort]
 force-single-line = true
+
+[project.entry-points."compas.plugins"]
+compas_rhino = "compas_rhino._plugins"
+compas_rhino_nurbs = "compas_rhino._nurbs_plugins"
+compas_rhino_brep = "compas_rhino._brep_plugins"

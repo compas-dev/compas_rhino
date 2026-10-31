@@ -1,7 +1,5 @@
 import Rhino  # type: ignore
 import rhinoscriptsyntax as rs  # type: ignore
-
-import compas_rhino.objects
 from compas.datastructures import Mesh
 from compas.geometry import Brep
 from compas.geometry import BrepError
@@ -13,6 +11,8 @@ from compas.geometry import Plane
 from compas.geometry import Point
 from compas.geometry import Polyline
 from compas.tolerance import TOL
+
+import compas_rhino.objects
 from compas_rhino.conversions import box_to_rhino
 from compas_rhino.conversions import cone_to_rhino
 from compas_rhino.conversions import curve_to_compas
@@ -37,6 +37,7 @@ from .builder import _RhinoBrepBuilder
 from .edge import RhinoBrepEdge
 from .face import RhinoBrepFace
 from .loop import RhinoBrepLoop
+from .trim import RhinoBrepTrim
 from .vertex import RhinoBrepVertex
 
 
@@ -218,7 +219,7 @@ class RhinoBrep(Brep):
     @property
     def trims(self):
         if self._brep:
-            return [RhinoBrepEdge(trim) for trim in self._brep.Trims]
+            return [RhinoBrepTrim(trim) for trim in self._brep.Trims]
 
     @property
     def loops(self):

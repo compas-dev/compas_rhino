@@ -1,11 +1,11 @@
 import Rhino  # type: ignore
-
 from compas.geometry import Brep
 from compas.geometry import BrepFace
 from compas.geometry import Cylinder
 from compas.geometry import Frame
 from compas.geometry import Sphere
 from compas.geometry import SurfaceType
+
 from compas_rhino.conversions import cylinder_to_compas
 from compas_rhino.conversions import cylinder_to_rhino
 from compas_rhino.conversions import frame_to_rhino_plane
@@ -213,14 +213,18 @@ class RhinoBrepFace(BrepFace):
             if success:
                 return "cylinder", cylinder_to_compas(cast_surface), uv_domain, cast_surface.BasePlane
             success, cast_surface = surface.TryGetTorus()
-        raise NotImplementedError("Support for surface type: {} is not yet implemented.".format(surface.__class__.__name__))
+        native = surface.ToNurbsSurface()
+        if native is None:
+            raise NotImplementedError("Surface has no NURBS representation: {}".format(type(surface).__name__))
+        _, plane = native.FrameAt(native.Domain(0).T0, native.Domain(1).T0)
+        return "nurbs", RhinoNurbsSurface.from_native(native), uv_domain, plane
 
     def _make_surface__from_data__(self, surface_type, surface_data, uv_domain, frame_data):
         u_domain, v_domain = uv_domain
         frame = Frame.__from_data__(frame_data)  # workaround until all shapes have a frame
         if surface_type == "plane":
             frame = Frame.__from_data__(surface_data)  # redundancy in shapes which already have a frame
-            surface = RhinoSurface.from_frame(frame, u_domain, v_domain)
+            surface = RhinoNurbsSurface.from_frame(frame, domain_u=u_domain, domain_v=v_domain)
         elif surface_type == "sphere":
             sphere = self._make_sphere_surface(surface_data, u_domain, v_domain, frame)
             surface = RhinoSurface.from_rhino(sphere)

@@ -1,6 +1,6 @@
 import scriptcontext as sc  # type: ignore
-
 from compas.scene import GeometryObject
+
 from compas_rhino.conversions import curve_to_rhino
 from compas_rhino.conversions import transformation_to_rhino
 
@@ -20,7 +20,7 @@ class RhinoCurveObject(RhinoSceneObject, GeometryObject):
 
         """
         attr = self.compile_attributes()
-        geometry = curve_to_rhino(self.geometry)
+        geometry = curve_to_rhino(self.geometry, domain=self.attributes.get("domain"))
         geometry.Transform(transformation_to_rhino(self.worldtransformation))
 
         self._guids = [sc.doc.Objects.AddCurve(geometry, attr)]

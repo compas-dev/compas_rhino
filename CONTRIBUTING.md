@@ -1,6 +1,6 @@
 # Contributing
 
-Use Python 3.12 or newer, preferably the `compas3` Conda environment. Install the
+Use Python 3.9 or newer, preferably the `compas3` Conda environment. Install the
 project with `python -m pip install -e ".[dev,docs]"`.
 
 ```bash

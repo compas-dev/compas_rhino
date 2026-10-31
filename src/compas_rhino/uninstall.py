@@ -2,9 +2,10 @@ import itertools
 import os
 import sys
 
-import compas._os
 import compas.plugins
+
 import compas_rhino
+from compas_rhino import _filesystem
 from compas_rhino.install import _run_post_execution_steps
 from compas_rhino.install import installable_rhino_packages
 
@@ -86,7 +87,7 @@ def uninstall(version=None, packages=None):
     exit_code = 0
 
     symlinks = [link["link"] for link in symlinks_to_uninstall]
-    uninstall_results = compas._os.remove_symlinks(symlinks)
+    uninstall_results = _filesystem.remove_symlinks(symlinks)
 
     for uninstall_data, success in zip(symlinks_to_uninstall, uninstall_results):
         if success:

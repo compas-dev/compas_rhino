@@ -1,7 +1,11 @@
 """Verify that built distributions preserve all package source files and assets."""
 
 import tarfile
-import tomllib
+
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib
 import zipfile
 from pathlib import Path
 

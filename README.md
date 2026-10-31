@@ -3,21 +3,22 @@
 Rhino integration for the COMPAS framework.
 
 This standalone repository preserves the package from COMPAS immediately before
-its removal in `7e009ac0dd6`. The plugin and installer paths
-retain their recovered behavior. See [HISTORY.md](HISTORY.md) for provenance and history mapping.
+its removal in `7e009ac0dd6`. The extraction baseline is preserved in Git history; the working sources now
+include the COMPAS 3 migration. See [HISTORY.md](HISTORY.md) for provenance and history mapping.
 
 ## Status and compatibility
 
-This is an extraction baseline for the move toward COMPAS 3.x, retaining the
-original package version `2.15.0`. It is **not yet ported to COMPAS 3.x**.
-The dependency is deliberately constrained to `compas>=2.15,<3` until the API
-migration and host tests are complete. See [TODO.md](TODO.md).
+This checkout targets the COMPAS 3 development API and Python 3.9+.
+Live scene regression tests have been run in Rhino 8.36.
+See [the migration notes](docs/migration.md) for tested coverage and remaining
+limitations. Core and bindings advertise `3.0.0.dev0`; resolve their local
+editable checkouts together with `python -m pip install -e ../compas.remove-future-fix -e .`.
+Grasshopper also needs `-e ../compas_rhino`. Use the coordinated development
+profiles in the sibling `compas_framework` repository when working across packages.
 
-The standalone project targets Python 3.12+. Host integration requires Rhino
-and its own Python/.NET APIs; a regular CPython installation cannot run those
-features. The recovered installers, supported-host constants, and IronPython
-components are historical code, not a claim of support for those environments
-with Python 3.12 or COMPAS 3.x.
+Use an explicit scene context (`"Rhino"`).
+IronPython is unsupported. Existing legacy installers are retained for historical
+host assets; use pip for Python package installation.
 
 The [Rhino 8 BRep interchange bundle](docs/modules.md#brep-interchange) runs in
 Rhino's embedded CPython. It exchanges plain BRep JSON with an external
@@ -37,7 +38,7 @@ Use a clean, disposable environment. COMPAS 2.x also bundles these integration
 modules; install the standalone integrations after COMPAS and recreate the
 environment when switching versions rather than uninstalling overlapping packages. For development against a local COMPAS checkout, install
 that checkout editable first, provided its API matches the dependency constraint.
-The COMPAS 3.x development branch requires the migration work listed in TODO.md.
+See the migration notes for host-specific limitations and validation commands.
 
 Host modules such as `Rhino`, `Grasshopper`, `System`, `rhinoscriptsyntax`,
 `scriptcontext`, `bpy`, and `mathutils` come from the host application. Do not

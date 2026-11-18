@@ -37,3 +37,28 @@ def test_installer_links_do_not_remove_target(tmp_path):
     assert remove_symlinks([link]) == [True]
     assert (source / "keep.txt").read_text() == "keep"
     assert remove_symlinks([source]) == [False]
+
+
+def test_uninstall_cleans_all_legacy_locations_and_broken_links(tmp_path, monkeypatch):
+    import importlib
+    import os
+
+    uninstall = importlib.import_module("compas_rhino.uninstall")
+    directories = [tmp_path / name for name in ["scripts", "site-packages", "legacy"]]
+    target = tmp_path / "package"
+    target.mkdir()
+    for directory in directories:
+        directory.mkdir()
+        (directory / "example_pkg").symlink_to(target, target_is_directory=True)
+    broken = directories[1] / "broken_pkg"
+    broken.symlink_to(tmp_path / "absent")
+    monkeypatch.setattr(compas_rhino, "_get_rhino_scripts_path", lambda version: str(directories[0]))
+    monkeypatch.setattr(compas_rhino, "_get_default_rhino_ironpython_sitepackages_path", lambda version: str(directories[1]))
+    monkeypatch.setattr(compas_rhino, "_get_rhino_ironpython_lib_path", lambda version: str(directories[2]))
+    monkeypatch.setattr(compas_rhino, "_try_remove_bootstrapper", lambda path: True)
+    monkeypatch.setattr(uninstall, "_filter_installed_packages", lambda version, packages: ["example_pkg"])
+    monkeypatch.setattr(uninstall, "_run_post_execution_steps", lambda *args, **kwargs: True)
+    uninstall.uninstall(version="8.0")
+    assert target.is_dir()
+    assert all(not os.path.lexists(directory / "example_pkg") for directory in directories)
+    assert not os.path.lexists(broken)

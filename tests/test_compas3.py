@@ -192,3 +192,12 @@ def test_cylinder_conversion_keeps_its_center():
         native = cylinder_to_rhino(cylinder).ToBrep(True, True)
         center = Rhino.Geometry.VolumeMassProperties.Compute(native).Centroid
         assert [center.X, center.Y, center.Z] == pytest.approx(list(frame.point))
+
+
+def test_named_rhino_transform_fields_preserve_all_matrix_entries():
+    from compas_rhino.conversions import transformation_matrix_to_rhino
+    from compas_rhino.conversions import transformation_to_rhino
+
+    matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [0.1, 0.2, 0.3, 1]]
+    for native in [transformation_matrix_to_rhino(matrix), transformation_to_rhino(g.Transformation(matrix))]:
+        assert [[native[i, j] for j in range(4)] for i in range(4)] == matrix

@@ -127,6 +127,25 @@ def from_torus(*args, **kwargs):
     return _wrap(RhinoBrep.from_torus(*args, **kwargs))
 
 
+@plugin(category="brep-io", requires=["Rhino"], priority=100)
+def from_iges(filename):
+    from compas_rhino.geometry.brep import RhinoBrep
+
+    return _wrap(RhinoBrep.from_iges(str(filename)))
+
+
+@plugin(category="brep-io", requires=["Rhino"], priority=100)
+def from_step(filename):
+    from compas_rhino.geometry.brep import RhinoBrep
+
+    return _wrap(RhinoBrep.from_step(str(filename)))
+
+
+@plugin(category="brep-io", requires=["Rhino"], priority=100)
+def brep_to_step(brep, filepath):
+    _adapter(brep).to_step(str(filepath))
+
+
 @plugin(category="brep-factories", requires=["Rhino"], priority=100)
 def from_native(native_brep):
     return Brep(native_brep)
@@ -164,34 +183,122 @@ def brep_volume(brep):
     return _adapter(brep).volume
 
 
-class _Classification(dict):
-    def __missing__(self, key):
-        raise NotImplementedError("Rhino does not implement Brep classification: " + key)
+# ==============================================================================
+# Classification
+# ==============================================================================
+
+
+def _unsupported(query):
+    raise NotImplementedError("Rhino does not provide the Brep query: " + query)
+
+
+def _components(brep):
+    return brep.native_brep.GetConnectedComponents()
 
 
 @plugin(category="brep-queries", requires=["Rhino"], priority=100)
-def brep_classification(brep):
+def brep_orientation(brep):
+    import Rhino
+
+    orientation = brep.native_brep.SolidOrientation
+    if orientation == Rhino.Geometry.BrepSolidOrientation.Outward:
+        return 0
+    if orientation == Rhino.Geometry.BrepSolidOrientation.Inward:
+        return 1
+    _unsupported("orientation of a Brep that is not a closed solid")
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_type(brep):
     native = brep.native_brep
-    orientation = int(native.SolidOrientation)
-    values = _Classification(
-        is_valid=native.IsValid,
-        is_closed=native.IsSolid,
-        is_manifold=native.IsManifold,
-        is_surface=native.IsSurface,
-        is_solid=native.IsSolid,
-        is_infinite=False,
-    )
-    if orientation:
-        values["orientation"] = 0 if orientation > 0 else 1
+    if len(_components(brep)) > 1:
+        return 0
     if native.IsSolid:
-        values["type"] = 2
-    elif native.IsSurface:
-        values["type"] = 4
-    return values
+        return 2
+    if native.IsSurface:
+        return 4
+    return 3
 
 
 @plugin(category="brep-queries", requires=["Rhino"], priority=100)
-def brep_topology(brep):
+def brep_is_valid(brep):
+    return brep.native_brep.IsValid
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_is_orientable(brep):
+    import Rhino
+
+    orientations = (Rhino.Geometry.BrepSolidOrientation.Inward, Rhino.Geometry.BrepSolidOrientation.Outward)
+    return brep.native_brep.SolidOrientation in orientations
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_is_closed(brep):
+    return brep.native_brep.IsSolid
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_is_infinite(brep):
+    return False
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_is_convex(brep):
+    _unsupported("is_convex")
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_is_manifold(brep):
+    return brep.native_brep.IsManifold
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_is_surface(brep):
+    return brep.native_brep.IsSurface
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_is_compound(brep):
+    return brep_type(brep) == 0
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_is_compoundsolid(brep):
+    _unsupported("is_compoundsolid")
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_is_shell(brep):
+    return brep_type(brep) == 3
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_is_solid(brep):
+    return brep.native_brep.IsSolid
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_aabb(brep):
+    from compas.geometry import Box
+    from compas.geometry import bounding_box
+
+    corners = brep.native_brep.GetBoundingBox(True).GetCorners()
+    return Box.from_bounding_box(bounding_box([[point.X, point.Y, point.Z] for point in corners]))
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_obb(brep):
+    _unsupported("obb")
+
+
+# ==============================================================================
+# Topology
+# ==============================================================================
+
+
+def _topology(brep):
+    """Build the topology once per native Brep, so that all queries share their components."""
     from compas_rhino.geometry.brep.edge import RhinoBrepEdge
     from compas_rhino.geometry.brep.face import RhinoBrepFace
     from compas_rhino.geometry.brep.loop import RhinoBrepLoop
@@ -200,7 +307,7 @@ def brep_topology(brep):
 
     cached = getattr(brep, "_compas_rhino_topology", None)
     if cached is not None and cached[0] is brep.native_brep:
-        return {key: list(values) for key, values in cached[1].items()}
+        return cached[1]
     native = brep.native_brep
     vertices = [RhinoBrepVertex(vertex) for vertex in native.Vertices]
     edges = [RhinoBrepEdge(edge) for edge in native.Edges]
@@ -238,31 +345,79 @@ def brep_topology(brep):
         solids=[Brep(component.DuplicateBrep()) for component in components if component.IsSolid],
     )
     brep._compas_rhino_topology = (native, topology)
-    return {key: list(values) for key, values in topology.items()}
+    return topology
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_vertices(brep):
+    return list(_topology(brep)["vertices"])
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_edges(brep):
+    return list(_topology(brep)["edges"])
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_trims(brep):
+    return list(_topology(brep)["trims"])
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_loops(brep):
+    return list(_topology(brep)["loops"])
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_faces(brep):
+    return list(_topology(brep)["faces"])
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_shells(brep):
+    return list(_topology(brep)["shells"])
+
+
+@plugin(category="brep-queries", requires=["Rhino"], priority=100)
+def brep_solids(brep):
+    return list(_topology(brep)["solids"])
+
+
+# ==============================================================================
+# Operations
+# ==============================================================================
 
 
 @plugin(category="brep-operations", requires=["Rhino"], priority=100)
-def brep_tessellate(brep, linear_deflection=None, angular_deflection=None, **kwargs):
-    import Rhino
-    from compas.datastructures import Mesh
-    from compas.geometry import Polyline
+def brep_copy(brep):
+    return Brep(brep.native_brep.DuplicateBrep())
 
-    from compas_rhino.conversions import mesh_to_compas
+
+@plugin(category="brep-operations", requires=["Rhino"], priority=100)
+def brep_to_tessellation(brep, *, linear_deflection, angular_deflection):
+    from math import radians
+
+    import Rhino
+    from compas.geometry import Tessellation
 
     parameters = Rhino.Geometry.MeshingParameters.Default
-    if linear_deflection is not None:
-        parameters.Tolerance = linear_deflection
-    if angular_deflection is not None:
-        parameters.RefineAngle = angular_deflection
-    result = Mesh()
-    for native in Rhino.Geometry.Mesh.CreateFromBrep(brep.native_brep, parameters):
+    parameters.Tolerance = linear_deflection
+    parameters.RefineAngle = radians(angular_deflection)
+    vertices = []
+    normals = []
+    triangles = []
+    for native in Rhino.Geometry.Mesh.CreateFromBrep(brep.native_brep, parameters) or []:
         native.Faces.ConvertQuadsToTriangles()
-        result.join(mesh_to_compas(native))
-    edges = []
+        native.Normals.ComputeNormals()
+        offset = len(vertices)
+        vertices += [[vertex.X, vertex.Y, vertex.Z] for vertex in native.Vertices]
+        normals += [[normal.X, normal.Y, normal.Z] for normal in native.Normals]
+        triangles += [[offset + face.A, offset + face.B, offset + face.C] for face in native.Faces]
+    polylines = []
     for edge in brep.native_brep.Edges:
-        parameters = edge.DivideByCount(32, True)
-        edges.append(Polyline([[edge.PointAt(t).X, edge.PointAt(t).Y, edge.PointAt(t).Z] for t in parameters]))
-    return result, edges
+        points = [edge.PointAt(t) for t in edge.DivideByCount(32, True)]
+        polylines.append([[point.X, point.Y, point.Z] for point in points])
+    return Tessellation(vertices=vertices, triangles=triangles, vertex_normals=normals, polylines=polylines)
 
 
 @plugin(category="brep-operations", requires=["Rhino"], priority=100)

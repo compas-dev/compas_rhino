@@ -13,6 +13,7 @@
 - Register mesh Booleans and slicing under the current core extension points, accept NumPy buffers, and remove stale COMPAS 2 plugin registrations from `compas_rhino.geometry`.
 - Implement the separate Brep queries of the core Brep contract, Brep copies, bounding boxes, tessellation, and STEP and IGES input and output.
 - Register `curve_from_native` and `surface_from_native` through the plugin entry point.
+
 - Extract `compas_rhino` into an independent repository with filtered Git history.
 - Restore all package sources and assets from COMPAS `6fb509e1f1a`.
 - Add packaging, CI, release scaffolding, development tasks, and documentation.

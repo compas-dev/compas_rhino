@@ -103,13 +103,16 @@ def test_brep_roundtrip_copy_transform_and_topology():
     restored.transform(g.Translation.from_vector([2, 0, 0]))
     assert list(clone.centroid) == pytest.approx([0, 0, 0])
     assert list(restored.centroid) == pytest.approx([2, 0, 0])
-    assert restored.to_tesselation()[0].number_of_faces() > 0
+    tessellation = restored.to_tessellation()
+    assert tessellation.number_of_triangles >= 12
+    assert len(tessellation.vertex_normals) == tessellation.number_of_vertices
+    assert len(tessellation.polylines) == 12
 
 
 @pytest.mark.parametrize("operation, expected", [("union", 1.671875), ("difference", 0.671875), ("intersection", 0.328125)])
 def test_mesh_boolean_volume(operation, expected):
-    first = g.Box(1).tessellation.to_vertices_and_triangles()
-    second = g.Box(1, frame=g.Frame([0.5, 0.25, 0.125], [1, 0, 0], [0, 1, 0])).tessellation.to_vertices_and_triangles()
+    first = g.Box(1).to_tessellation().to_vertices_and_triangles()
+    second = g.Box(1, frame=g.Frame([0.5, 0.25, 0.125], [1, 0, 0], [0, 1, 0])).to_tessellation().to_vertices_and_triangles()
     vertices, faces = getattr(g, "boolean_" + operation + "_mesh_mesh")(A=first, B=second)
     assert all(len(face) == 3 for face in faces)
     assert Mesh.from_vertices_and_faces(vertices, faces).volume() == pytest.approx(expected)
@@ -201,3 +204,70 @@ def test_named_rhino_transform_fields_preserve_all_matrix_entries():
     matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [0.1, 0.2, 0.3, 1]]
     for native in [transformation_matrix_to_rhino(matrix), transformation_to_rhino(g.Transformation(matrix))]:
         assert [[native[i, j] for j in range(4)] for i in range(4)] == matrix
+
+
+def test_mesh_boolean_accepts_numpy_buffers():
+    import numpy as np
+
+    first = g.Box(1).to_tessellation()
+    second = g.Box(1, frame=g.Frame([0.5, 0.25, 0.125], [1, 0, 0], [0, 1, 0])).to_tessellation()
+    A = (np.array(first.vertices, dtype=np.float32), np.array(first.triangles, dtype=np.int64))
+    B = (np.array(second.vertices, dtype=np.float32), np.array(second.triangles, dtype=np.int64))
+    vertices, faces = g.boolean_union_mesh_mesh(A, B)
+    assert Mesh.from_vertices_and_faces(vertices, faces).volume() == pytest.approx(1.671875)
+
+
+def test_trimesh_slice():
+    sphere = g.Sphere(1).to_tessellation(nu=32, nv=16).to_vertices_and_triangles()
+    polylines = g.trimesh_slice(sphere, [g.Plane([0, 0, 0], [0, 0, 1]), g.Plane([0, 0, 0.5], [0, 0, 1])])
+    assert len(polylines) == 2
+    radii = [max((x * x + y * y) ** 0.5 for x, y, _ in polyline) for polyline in polylines]
+    assert radii == pytest.approx([1, 0.75**0.5], rel=0.02)
+
+
+def test_brep_classification_and_bounds():
+    box = g.Brep.from_box(g.Box(2))
+    assert box.type == g.BrepType.SOLID
+    assert box.orientation == g.BrepOrientation.FORWARD
+    assert box.is_valid and box.is_closed and box.is_solid and box.is_manifold and box.is_orientable
+    assert not box.is_surface and not box.is_infinite and not box.is_compound and not box.is_shell
+    aabb = box.aabb
+    assert [aabb.xsize, aabb.ysize, aabb.zsize] == pytest.approx([2, 2, 2])
+    with pytest.raises(NotImplementedError):
+        box.is_convex
+    face = g.Brep.from_plane(g.Plane.worldXY())
+    assert face.type == g.BrepType.FACE and face.is_surface
+    with pytest.raises(NotImplementedError):
+        face.orientation
+
+
+def test_brep_copy_is_independent():
+    brep = g.Brep.from_box(g.Box(1))
+    copy = brep.copy()
+    copy.transform(g.Translation.from_vector([5, 0, 0]))
+    assert list(brep.centroid) == pytest.approx([0, 0, 0])
+    assert list(copy.centroid) == pytest.approx([5, 0, 0])
+
+
+def test_brep_tessellation_resolution_uses_degrees():
+    sphere = g.Brep.from_sphere(g.Sphere(1))
+    coarse = sphere.to_tessellation(linear_deflection=0.1, angular_deflection=30)
+    fine = sphere.to_tessellation(linear_deflection=0.001, angular_deflection=5)
+    assert fine.number_of_triangles > coarse.number_of_triangles
+
+
+def test_brep_step_roundtrip(tmp_path):
+    path = tmp_path / "box.step"
+    g.Brep.from_box(g.Box(1)).to_step(path)
+    restored = g.Brep.from_step(path)
+    assert restored.volume == pytest.approx(1)
+
+
+def test_curve_and_surface_from_native():
+    import Rhino
+
+    curve = g.Curve.from_native(Rhino.Geometry.LineCurve(Rhino.Geometry.Point3d(0, 0, 0), Rhino.Geometry.Point3d(2, 0, 0)))
+    assert list(curve.point_at(curve.domain[1])) == pytest.approx([2, 0, 0])
+    plane = Rhino.Geometry.PlaneSurface(Rhino.Geometry.Plane.WorldXY, Rhino.Geometry.Interval(0, 1), Rhino.Geometry.Interval(0, 1))
+    surface = g.Surface.from_native(plane)
+    assert list(surface.point_at(1, 1)) == pytest.approx([1, 1, 0])

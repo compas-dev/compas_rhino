@@ -21,6 +21,20 @@ def _surface(surface):
     return RhinoNurbsSurface.from_native(surface.native_surface)
 
 
+@plugin(category="factories", requires=["Rhino"])
+def curve_from_native(cls, native_curve):
+    from compas_rhino.geometry.curves.curve import RhinoCurve
+
+    return RhinoCurve.from_native(native_curve)
+
+
+@plugin(category="factories", requires=["Rhino"])
+def surface_from_native(cls, native_surface):
+    from compas_rhino.geometry.surfaces.surface import RhinoSurface
+
+    return RhinoSurface.from_native(native_surface)
+
+
 @plugin(category="nurbscurve-factories", pluggable_name="from_arc", requires=["Rhino"])
 def nurbscurve_from_arc(arc):
     from compas_rhino.conversions import arc_to_rhino

@@ -1,9 +1,7 @@
 import Rhino  # type: ignore
 
-from compas.plugins import plugin
 
 
-@plugin(category="trimesh", requires=["Rhino"])
 def trimesh_slice(mesh, planes):
     """Slice a mesh by a list of planes.
 
@@ -22,8 +20,8 @@ def trimesh_slice(mesh, planes):
     Examples
     --------
     >>> from compas.geometry import Sphere, Plane, Point, Vector
-    >>> sphere = Sphere([1, 1, 1], 1)
-    >>> sphere = sphere.to_vertices_and_faces(u=30, v=30)
+    >>> sphere = Sphere.from_point_and_radius([1, 1, 1], 1)
+    >>> sphere = sphere.to_tessellation(nu=30, nv=30).to_vertices_and_triangles()
     >>> P1 = Plane(Point(0, 0, 0), Vector(0, -1, 0))
     >>> P2 = Plane(Point(0, 0, 0), Vector(0.87, -0.5, 0))
     >>> planes = [P1, P2]
@@ -34,16 +32,17 @@ def trimesh_slice(mesh, planes):
     M = Rhino.Geometry.Mesh()
     if not isinstance(mesh, Rhino.Geometry.Mesh):
         for x, y, z in mesh[0]:
-            M.Vertices.Add(x, y, z)
+            M.Vertices.Add(float(x), float(y), float(z))
         for face in mesh[1]:
-            M.Faces.AddFace(*face)
+            M.Faces.AddFace(*(int(index) for index in face))
     else:
         M = mesh
     # (1) parse to Rhino.Geometry.Plane
     P = []
     for plane in planes:
-        point = Rhino.Geometry.Point3d(plane[0][0], plane[0][1], plane[0][2])
-        normal = Rhino.Geometry.Vector3d(plane[1][0], plane[1][1], plane[1][2])
+        (px, py, pz), (nx, ny, nz) = plane
+        point = Rhino.Geometry.Point3d(float(px), float(py), float(pz))
+        normal = Rhino.Geometry.Vector3d(float(nx), float(ny), float(nz))
         P.append(Rhino.Geometry.Plane(point, normal))
     # (2) Slice
     polylines = Rhino.Geometry.Intersect.Intersection.MeshPlane(M, P)
@@ -57,5 +56,3 @@ def trimesh_slice(mesh, planes):
 
     return polyline_pts
 
-
-trimesh_slice.__plugin__ = True

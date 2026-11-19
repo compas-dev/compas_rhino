@@ -27,7 +27,7 @@ def after_draw(drawn_objects):
     compas_rhino.redraw()
 
 
-@plugin(category="booleans", requires=["Rhino"])
+@plugin(category="booleans", pluggable_name="_boolean_union_mesh_mesh", requires=["Rhino"])
 def boolean_union_mesh_mesh(A, B):
     """Compute a triangle-mesh boolean using the host kernel."""
     from compas_rhino.geometry.booleans import boolean_union_mesh_mesh as operation
@@ -35,7 +35,7 @@ def boolean_union_mesh_mesh(A, B):
     return operation(A, B)
 
 
-@plugin(category="booleans", requires=["Rhino"])
+@plugin(category="booleans", pluggable_name="_boolean_difference_mesh_mesh", requires=["Rhino"])
 def boolean_difference_mesh_mesh(A, B):
     """Compute a triangle-mesh boolean using the host kernel."""
     from compas_rhino.geometry.booleans import boolean_difference_mesh_mesh as operation
@@ -43,7 +43,7 @@ def boolean_difference_mesh_mesh(A, B):
     return operation(A, B)
 
 
-@plugin(category="booleans", requires=["Rhino"])
+@plugin(category="booleans", pluggable_name="_boolean_intersection_mesh_mesh", requires=["Rhino"])
 def boolean_intersection_mesh_mesh(A, B):
     """Compute a triangle-mesh boolean using the host kernel."""
     from compas_rhino.geometry.booleans import boolean_intersection_mesh_mesh as operation
@@ -51,7 +51,7 @@ def boolean_intersection_mesh_mesh(A, B):
     return operation(A, B)
 
 
-@plugin(category="trimesh", requires=["Rhino"])
+@plugin(category="trimesh", pluggable_name="_trimesh_slice", requires=["Rhino"])
 def trimesh_slice(mesh, planes):
     """Slice a triangle mesh using Rhino."""
     from compas_rhino.geometry.trimesh_slicing import trimesh_slice as operation

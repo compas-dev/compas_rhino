@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Draw analytic surfaces from their tessellation and planar regions from their polygonal surface, using the current core conversions.
 - Migrate plugin discovery and scene drawing to the COMPAS 3 development API.
 - Add PlanarRegion and PolygonalSurface visualization and host regression tests.
 - Add a standalone RhinoCommon codec for COMPAS BRep interchange version 1.

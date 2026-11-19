@@ -22,7 +22,7 @@ class RhinoSurfaceObject(RhinoSceneObject, GeometryObject):
         """
         attr = self.compile_attributes()
         if not hasattr(self.geometry, "native_surface"):
-            vertices, faces = self.geometry.to_vertices_and_faces()
+            vertices, faces = self.geometry.to_tessellation().to_vertices_and_triangles()
             mesh = vertices_and_faces_to_rhino(vertices, faces)
             mesh.Transform(transformation_to_rhino(self.worldtransformation))
             self._guids = [sc.doc.Objects.AddMesh(mesh, attr)]

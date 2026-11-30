@@ -2,9 +2,10 @@
 
 from contextlib import ExitStack
 from itertools import combinations
-from math import fsum
 
 import Rhino.Geometry as rg
+from System import Array
+from System import Int32
 
 from . import _TOLERANCE
 from ._geometry import xyz
@@ -31,19 +32,17 @@ def plane_data(surface):
             raise NotImplementedError("The Rhino planar codec requires affine planar parameterization.")
     return {
         "type": "plane",
-        "origin": xyz(origin),
-        "xaxis": xyz(u),
-        "yaxis": xyz(v),
+        "data": {"frame": {"point": xyz(origin), "xaxis": xyz(u), "yaxis": xyz(v)}, "xsize": 1, "ysize": 1},
     }
 
 
 def make_planar_surface(record):
-    coordinates = record["surface"]
+    coordinates = record["surface"]["data"]["frame"]
     xaxis = rg.Vector3d(*coordinates["xaxis"])
     yaxis = rg.Vector3d(*coordinates["yaxis"])
     if not _orthonormal(xaxis, yaxis):
         raise ValueError("Planar UV axes must be orthonormal.")
-    plane = rg.Plane(rg.Point3d(*coordinates["origin"]), xaxis, yaxis)
+    plane = rg.Plane(rg.Point3d(*coordinates["point"]), xaxis, yaxis)
     domain_u, domain_v = record["uv_bounds"]
     return rg.PlaneSurface(plane, rg.Interval(*domain_u), rg.Interval(*domain_v))
 
@@ -97,51 +96,35 @@ def face_components(brep):
     return components
 
 
-def _face_volume_contribution(face):
-    support = face.UnderlyingSurface()
-    u = support.Domain(0).ParameterAt(0.5)
-    v = support.Domain(1).ParameterAt(0.5)
-    normal = support.NormalAt(u, v)
-    point = support.PointAt(u, v)
-    sign = -1.0 if face.OrientationIsReversed else 1.0
-    trimmed_face = face.DuplicateFace(False)
-    try:
-        area = trimmed_face.GetArea()
-    finally:
-        trimmed_face.Dispose()
-    # On a planar face the oriented position-normal dot product is constant.
-    return sign * area * rg.Vector3d.Multiply(normal, rg.Vector3d(*xyz(point))) / 3.0
-
-
 def shell_records(brep, components):
-    shells = []
-    for component in components:
-        volume = fsum(_face_volume_contribution(brep.Faces[i]) for i in component)
-        if abs(volume) <= _TOLERANCE**3:
-            raise ValueError("The Rhino shell has no signed volume.")
-        shells.append({"role": "outer" if volume > 0.0 else "inner", "faces": component})
-    if sum(shell["role"] == "outer" for shell in shells) != 1:
-        raise ValueError("The Rhino planar codec expects one outward outer shell.")
-    if len(shells) > 1:
-        _check_shell_nesting(brep, len(shells))
-    return sorted(shells, key=lambda shell: shell["role"] != "outer")
+    if len(components) == 1:
+        if brep.SolidOrientation != rg.BrepSolidOrientation.Outward:
+            raise ValueError("Expected an outward Rhino solid shell.")
+        return [{"role": "outer", "faces": components[0]}]
+    return _nested_shell_records(brep, components)
 
 
-def _check_shell_nesting(brep, count):
+def _nested_shell_records(brep, components):
     with ExitStack() as cleanup:
-        components = brep.GetConnectedComponents()
-        if len(components) != count:
-            raise ValueError("Rhino could not extract all solid shells.")
         outer = []
         inner = []
-        for shell in components:
+        records = []
+        for indices in components:
+            shell = brep.DuplicateSubBrep(Array[Int32](indices))
+            if shell is None:
+                raise ValueError("Rhino could not extract a connected solid shell.")
             cleanup.callback(shell.Dispose)
             if shell.SolidOrientation == rg.BrepSolidOrientation.Outward:
                 outer.append(shell)
+                role = "outer"
             elif shell.SolidOrientation == rg.BrepSolidOrientation.Inward:
                 inner.append(shell)
+                role = "inner"
                 shell.Flip()
-        if len(outer) != 1 or len(inner) != count - 1:
+            else:
+                raise ValueError("Expected oriented Rhino solid shells.")
+            records.append({"role": role, "faces": indices})
+        if len(outer) != 1:
             raise ValueError("Expected one outward outer shell and oriented cavity shells.")
         for cavity in inner:
             if not _contains_shell(outer[0], cavity) or _boundaries_intersect(outer[0], cavity):
@@ -149,6 +132,8 @@ def _check_shell_nesting(brep, count):
         for first, second in combinations(inner, 2):
             if _contains_shell(first, second) or _contains_shell(second, first) or _boundaries_intersect(first, second):
                 raise ValueError("Cavity shells must enclose disjoint volumes.")
+
+        return sorted(records, key=lambda record: record["role"] != "outer")
 
 
 def _contains_shell(container, shell):

@@ -1,5 +1,6 @@
 """Native NURBS geometry, periodic charts, and pole trims."""
 
+from itertools import groupby
 from math import isclose
 
 import Rhino.Geometry as rg
@@ -67,35 +68,72 @@ def make_curve(data, dimension, domain):
     return curve
 
 
+def _compress_knots(knots):
+    groups = [(knot, len(list(group))) for knot, group in groupby(knots)]
+    values, multiplicities = zip(*groups)
+    return list(values), list(multiplicities)
+
+
+def _expand_knots(knots, multiplicities):
+    return [knot for knot, count in zip(knots, multiplicities) for _ in range(count)]
+
+
+def nurbs_curve_record(proxy):
+    curve = curve_data(proxy, 3)
+    knots, multiplicities = _compress_knots(curve["knots"])
+    return {
+        "type": "nurbs",
+        "data": {
+            "degree": curve["degree"],
+            "knots": knots,
+            "multiplicities": multiplicities,
+            "points": curve["points"],
+            "weights": curve["weights"],
+            "is_periodic": False,
+        },
+    }
+
+
+def make_nurbs_curve(data, domain):
+    if data["is_periodic"]:
+        raise NotImplementedError("Periodic 3D Rhino NURBS curves are not supported.")
+    full_knots = _expand_knots(data["knots"], data["multiplicities"])
+    return make_curve({**data, "knots": full_knots}, 3, domain)
+
+
 def surface_data(surface):
     if not isinstance(surface, rg.NurbsSurface):
         raise TypeError("Expected a NURBS support surface.")
-    periodic = [surface.IsPeriodic(axis) for axis in (0, 1)]
+    periodic_u, periodic_v = (surface.IsPeriodic(axis) for axis in (0, 1))
     points = surface.Points
     poles = [[points.GetControlPoint(u, v) for u in range(points.CountU)] for v in range(points.CountV)]
+    knots_u, mults_u = _compress_knots(_full_knots(surface.KnotsU, periodic_u))
+    knots_v, mults_v = _compress_knots(_full_knots(surface.KnotsV, periodic_v))
     return {
-        "type": "nurbs",
-        "periodic": periodic,
-        "degrees": [surface.Degree(0), surface.Degree(1)],
-        "knots": [
-            _full_knots(surface.KnotsU, periodic[0]),
-            _full_knots(surface.KnotsV, periodic[1]),
-        ],
-        "points": [[xyz(pole.Location) for pole in row] for row in poles],
+        "control_points": [[xyz(pole.Location) for pole in row] for row in poles],
         "weights": [[pole.Weight for pole in row] for row in poles],
+        "degree_u": surface.Degree(0),
+        "degree_v": surface.Degree(1),
+        "knots_u": knots_u,
+        "knots_v": knots_v,
+        "mults_u": mults_u,
+        "mults_v": mults_v,
+        "is_periodic_u": periodic_u,
+        "is_periodic_v": periodic_v,
     }
 
 
 def make_surface(data):
-    points = data["points"]
+    points = data["control_points"]
     weights = data["weights"]
-    degree_u, degree_v = data["degrees"]
     rational = any(weight != 1.0 for row in weights for weight in row)
-    surface = rg.NurbsSurface.Create(3, rational, degree_u + 1, degree_v + 1, len(points[0]), len(points))
+    surface = rg.NurbsSurface.Create(3, rational, data["degree_u"] + 1, data["degree_v"] + 1, len(points[0]), len(points))
     if surface is None:
         raise ValueError("Rhino could not allocate the NURBS support surface.")
-    _set_knots(surface.KnotsU, data["knots"][0])
-    _set_knots(surface.KnotsV, data["knots"][1])
+    knots_u = _expand_knots(data["knots_u"], data["mults_u"])
+    knots_v = _expand_knots(data["knots_v"], data["mults_v"])
+    _set_knots(surface.KnotsU, knots_u)
+    _set_knots(surface.KnotsV, knots_v)
     for v, (point_row, weight_row) in enumerate(zip(points, weights)):
         for u, (point, weight) in enumerate(zip(point_row, weight_row)):
             location = rg.Point3d(*point)
@@ -105,25 +143,25 @@ def make_surface(data):
                 added = surface.Points.SetPoint(u, v, location)
             if not added:
                 raise ValueError("Rhino rejected a surface control point.")
-    periodic = data["periodic"]
+    periodic = [data["is_periodic_u"], data["is_periodic_v"]]
     if [surface.IsPeriodic(axis) for axis in (0, 1)] != periodic:
         raise ValueError("Rhino support periodicity differs from the JSON record.")
-    for native_knots, full_knots, is_periodic in zip((surface.KnotsU, surface.KnotsV), data["knots"], periodic):
+    for native_knots, full_knots, is_periodic in zip((surface.KnotsU, surface.KnotsV), (knots_u, knots_v), periodic):
         if _full_knots(native_knots, is_periodic) != full_knots:
             raise NotImplementedError("Rhino cannot preserve the full surface knot vector.")
     return surface
 
 
 def _periodic_u_domain(surface):
-    u_knots = surface["knots"][0]
-    return u_knots[surface["degrees"][0]], u_knots[len(surface["points"][0])]
+    u_knots = _expand_knots(surface["knots_u"], surface["mults_u"])
+    return u_knots[surface["degree_u"]], u_knots[len(surface["control_points"][0])]
 
 
 def rotate_periodic_u(surface, new_start):
     """Shift a uniform periodic chart by whole knot spans."""
-    degree = surface["degrees"][0]
-    u_knots, v_knots = surface["knots"]
-    unique_count = len(surface["points"][0]) - degree
+    degree = surface["degree_u"]
+    u_knots = _expand_knots(surface["knots_u"], surface["mults_u"])
+    unique_count = len(surface["control_points"][0]) - degree
     start, end = _periodic_u_domain(surface)
     spacing = (end - start) / unique_count
     if spacing <= 0.0 or any(
@@ -146,15 +184,15 @@ def rotate_periodic_u(surface, new_start):
 
     return {
         **surface,
-        "knots": [[knot + displacement for knot in u_knots], v_knots],
-        "points": [rotate(row) for row in surface["points"]],
+        "knots_u": [knot + displacement for knot in surface["knots_u"]],
+        "control_points": [rotate(row) for row in surface["control_points"]],
         "weights": [rotate(row) for row in surface["weights"]],
     }
 
 
 def surface_for_face(record):
-    surface = record["surface"]
-    periodic_u, periodic_v = surface["periodic"]
+    surface = record["surface"]["data"]
+    periodic_u, periodic_v = surface["is_periodic_u"], surface["is_periodic_v"]
     if periodic_v:
         raise NotImplementedError("The Rhino NURBS codec supports periodicity in U only.")
     if not periodic_u:
@@ -168,7 +206,7 @@ def surface_for_face(record):
     # Rhino evaluates outside its native UV interval by extrapolation. Cut
     # the same support at a knot that places the intact loop inside one chart.
     period = end - start
-    unique_count = len(surface["points"][0]) - surface["degrees"][0]
+    unique_count = len(surface["control_points"][0]) - surface["degree_u"]
     spacing = period / unique_count
     centered_start = (trim_min + trim_max - period) / 2.0
     native_start = start + round((centered_start - start) / spacing) * spacing

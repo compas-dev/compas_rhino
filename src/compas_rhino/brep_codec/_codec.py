@@ -1,15 +1,26 @@
 """Read and write shared topology using RhinoCommon."""
 
-from collections import Counter
+from collections import defaultdict
 from math import dist
 
 import Rhino.Geometry as rg
 
 from . import _TOLERANCE
+from ._analytic import ANALYTIC_SURFACES
+from ._analytic import IDENTITY_CHART
+from ._analytic import chart_bounds
+from ._analytic import chart_point
+from ._analytic import chart_reversed
+from ._analytic import curve_record as circular_curve_record
+from ._analytic import make_curve as make_circular_curve
+from ._analytic import surface_for_face as analytic_surface_for_face
+from ._analytic import surface_record as analytic_surface_record
 from ._geometry import curve_data
 from ._geometry import interval
 from ._geometry import make_curve
+from ._geometry import make_nurbs_curve
 from ._geometry import make_surface
+from ._geometry import nurbs_curve_record
 from ._geometry import rotate_periodic_u
 from ._geometry import singular_iso
 from ._geometry import singular_vertex
@@ -34,39 +45,50 @@ def _check_valid(brep):
 
 
 def _check_face_kinds(kind, geometry_types):
-    if geometry_types != {"plane"} and (kind != "face" or geometry_types != {"nurbs"}):
-        raise NotImplementedError("The Rhino codec supports planar BReps and individual open NURBS faces.")
+    if geometry_types <= {"plane", *ANALYTIC_SURFACES} or (kind == "face" and geometry_types == {"nurbs"}):
+        return
+    raise NotImplementedError("The Rhino codec supports planar and analytic BReps and individual open NURBS faces.")
 
 
-def _line_data(curve, dimension):
-    if not curve.IsLinear(_TOLERANCE):
-        raise NotImplementedError("The Rhino planar codec requires straight edges and trims.")
-    return {"type": "line", "points": [xyz(curve.PointAtStart)[:dimension], xyz(curve.PointAtEnd)[:dimension]]}
-
-
-def _write_edge(edge, planar):
-    if planar:
-        curve = _line_data(edge, 3)
-        domain = [0.0, dist(*curve["points"])]
+def _write_edge(edge, nurbs_face):
+    if not nurbs_face and edge.IsLinear(_TOLERANCE):
+        start, end = xyz(edge.PointAtStart), xyz(edge.PointAtEnd)
+        curve = {"type": "line", "data": {"start": start, "end": end}}
+        domain = [0.0, dist(start, end)]
     else:
-        curve = curve_data(edge, 3)
-        domain = interval(edge.Domain)
+        circular = None if nurbs_face else circular_curve_record(edge)
+        if circular:
+            curve, domain = circular
+        else:
+            curve, domain = nurbs_curve_record(edge), interval(edge.Domain)
     return {"vertices": [edge.StartVertex.VertexIndex, edge.EndVertex.VertexIndex], "curve": curve, "domain": domain}
 
 
-def _write_trim(trim, planar, edges):
+def _write_trim(trim, surface_type, chart, reverse, edges):
     if trim.Edge is None:
-        if planar:
-            raise NotImplementedError("The Rhino planar codec requires nonsingular trims.")
         topology = {"edge": None, "vertex": singular_vertex(trim).VertexIndex}
     else:
-        topology = {"edge": trim.Edge.EdgeIndex, "reversed": trim.IsReversed()}
-    if planar:
-        curve = _line_data(trim, 2)
-        domain = list(edges[topology["edge"]]["domain"])
+        topology = {"edge": trim.Edge.EdgeIndex, "reversed": trim.IsReversed() ^ reverse}
+
+    if surface_type != "nurbs" and trim.IsLinear(_TOLERANCE):
+        first, last = (chart_point(chart, xyz(point)) for point in (trim.PointAtStart, trim.PointAtEnd))
+        if reverse:
+            first, last = last, first
+        curve = {"type": "line", "points": [first, last]}
+        domain = [0.0, dist(first, last)] if trim.Edge is None else edges[topology["edge"]]["domain"]
     else:
-        curve = curve_data(trim, 2)
-        domain = interval(trim.Domain)
+        circular = circular_curve_record(trim) if surface_type == "plane" else None
+        if circular:
+            curve, domain = circular
+        else:
+            curve = curve_data(trim, 2)
+            curve["points"] = [chart_point(chart, point) for point in curve["points"]]
+            domain = interval(trim.Domain)
+            if reverse:
+                curve["points"].reverse()
+                curve["weights"].reverse()
+                end_sum = sum(domain)
+                curve["knots"] = [end_sum - knot for knot in reversed(curve["knots"])]
     return {**topology, "curve": curve, "domain": domain}
 
 
@@ -85,37 +107,32 @@ def write_component(brep):
     kind = "solid" if brep.IsSolid else "face"
     if kind == "face" and brep.Faces.Count != 1:
         raise NotImplementedError("An open Rhino BRep must contain one face.")
-    native_surfaces = [face.UnderlyingSurface() for face in brep.Faces]
-    try:
-        surfaces = [plane_data(surface) for surface in native_surfaces]
-    except NotImplementedError:
-        if kind != "face" or not isinstance(native_surfaces[0], rg.NurbsSurface):
-            raise
-        surface = surface_data(native_surfaces[0])
-        wire_start = brep.GetUserString(_WIRE_U_START)
-        if wire_start is not None:
-            surface = rotate_periodic_u(surface, float(wire_start))
-        surfaces = [surface]
-
-    planar = surfaces[0]["type"] == "plane"
-    edges = [_write_edge(edge, planar) for edge in brep.Edges]
+    surfaces = [_surface_record(face, brep) for face in brep.Faces]
+    geometry_types = {surface["type"] for surface, _ in surfaces}
+    _check_face_kinds(kind, geometry_types)
+    edges = [_write_edge(edge, geometry_types == {"nurbs"}) for edge in brep.Edges]
     faces = []
-    for face, surface in zip(brep.Faces, surfaces):
-        if not planar and (face.Loops.Count != 1 or face.Loops[0].LoopType != rg.BrepLoopType.Outer):
+    for face, (surface, chart) in zip(brep.Faces, surfaces):
+        surface_type = surface["type"]
+        if surface_type == "nurbs" and any(loop.LoopType != rg.BrepLoopType.Outer for loop in face.Loops):
             raise NotImplementedError("The Rhino NURBS codec requires one outer loop.")
+        reverse = chart_reversed(chart)
         loops = []
         for loop in face.Loops:
             role = _LOOP_ROLES.get(loop.LoopType)
             if role is None:
                 raise NotImplementedError(f"Unsupported Rhino loop type {loop.LoopType}.")
-            loops.append({"role": role, "trims": [_write_trim(trim, planar, edges) for trim in loop.Trims]})
-        if planar:
+            trims = list(loop.Trims)
+            if reverse:
+                trims.reverse()
+            loops.append({"role": role, "trims": [_write_trim(trim, surface_type, chart, reverse, edges) for trim in trims]})
+        if surface_type == "plane":
             check_loop_nesting(face)
         faces.append(
             {
                 "surface": surface,
-                "uv_bounds": _trim_extents(trim for loop in face.Loops for trim in loop.Trims),
-                "reversed": face.OrientationIsReversed,
+                "uv_bounds": chart_bounds(chart, _trim_extents(trim for loop in face.Loops for trim in loop.Trims)),
+                "reversed": face.OrientationIsReversed ^ reverse,
                 "loops": loops,
             }
         )
@@ -130,20 +147,38 @@ def write_component(brep):
     return component
 
 
-def _make_wire_curve(record, dimension, planar):
+def _surface_record(face, brep):
+    native = face.UnderlyingSurface()
+    if isinstance(native, rg.RevSurface):
+        return analytic_surface_record(native)
+    try:
+        return plane_data(native), IDENTITY_CHART
+    except NotImplementedError:
+        if not isinstance(native, rg.NurbsSurface):
+            raise
+        data = surface_data(native)
+        wire_start = brep.GetUserString(_WIRE_U_START)
+        if wire_start is not None:
+            data = rotate_periodic_u(data, float(wire_start))
+        return {"type": "nurbs", "data": data}, IDENTITY_CHART
+
+
+def _make_wire_curve(record, dimension):
     geometry = record["curve"]
     domain = record["domain"]
-    if not planar:
-        if geometry["type"] != "nurbs":
-            raise NotImplementedError("The Rhino NURBS codec requires NURBS edge and trim curves.")
-        return make_curve(geometry, dimension, domain)
-    if geometry["type"] != "line":
-        raise NotImplementedError("The Rhino planar codec requires straight edges and trims.")
-    points = geometry["points"]
-    if domain[0] != 0 or abs(domain[1] - dist(*points)) > _TOLERANCE:
-        raise NotImplementedError("The Rhino planar codec requires length intervals beginning at zero.")
-    point_type = rg.Point3d if dimension == 3 else rg.Point2d
-    line = rg.LineCurve(point_type(*points[0]), point_type(*points[1]))
+    kind = geometry["type"]
+    if kind == "nurbs":
+        return make_nurbs_curve(geometry["data"], domain) if dimension == 3 else make_curve(geometry, dimension, domain)
+    if kind in ("circle", "arc"):
+        return make_circular_curve(geometry, domain, dimension)
+    if kind != "line":
+        raise NotImplementedError(f"Unsupported Rhino curve type {kind!r}.")
+    if dimension == 3:
+        data = geometry["data"]
+        line = rg.LineCurve(rg.Point3d(*data["start"]), rg.Point3d(*data["end"]))
+    else:
+        first, last = (rg.Point2d(*point) for point in geometry["points"])
+        line = rg.LineCurve(first, last)
     line.Domain = rg.Interval(*domain)
     return line
 
@@ -157,11 +192,20 @@ def _check_trim_correspondence(surface, curve, edge, reversed_use):
             raise ValueError("A Rhino UV trim does not lift to its recorded edge or pole.")
 
 
-def _read_faces(brep, faces, planar, edges):
-    edge_uses = Counter(trim["edge"] for face in faces for loop in face["loops"] for trim in loop["trims"] if trim["edge"] is not None)
-    for record in faces:
-        if planar:
+def _read_faces(brep, faces):
+    edge_uses = defaultdict(list)
+    for index, face in enumerate(faces):
+        for loop in face["loops"]:
+            for trim in loop["trims"]:
+                if trim["edge"] is not None:
+                    edge_uses[trim["edge"]].append(index)
+
+    for face_index, record in enumerate(faces):
+        kind = record["surface"]["type"]
+        if kind == "plane":
             surface = make_planar_surface(record)
+        elif kind in ANALYTIC_SURFACES:
+            surface = analytic_surface_for_face(record)
         else:
             if len(record["loops"]) != 1 or record["loops"][0]["role"] != "outer":
                 raise NotImplementedError("The Rhino NURBS codec requires one outer loop.")
@@ -175,25 +219,25 @@ def _read_faces(brep, faces, planar, edges):
         for loop_record in record["loops"]:
             loop = brep.Loops.Add(_LOOP_TYPES[loop_record["role"]], face)
             for trim_record in loop_record["trims"]:
-                trim_curve = _make_wire_curve(trim_record, 2, planar)
+                trim_curve = _make_wire_curve(trim_record, 2)
                 curve_index = brep.AddTrimCurve(trim_curve)
                 index = trim_record["edge"]
                 if index is None:
-                    if planar:
-                        raise NotImplementedError("The Rhino planar codec requires nonsingular trims.")
                     vertex = brep.Vertices[trim_record["vertex"]]
                     _check_trim_correspondence(surface, trim_curve, vertex, False)
                     trim = brep.Trims.AddSingularTrim(vertex, loop, singular_iso(surface, trim_curve), curve_index)
                 else:
                     edge = brep.Edges[index]
-                    if trim_record["domain"] != edges[index]["domain"]:
-                        raise NotImplementedError("The Rhino codec requires matching effective edge and UV trim intervals.")
                     reversed_use = trim_record["reversed"]
                     _check_trim_correspondence(surface, trim_curve, edge, reversed_use)
                     trim = brep.Trims.Add(edge, reversed_use, loop, curve_index)
-                    trim.TrimType = rg.BrepTrimType.Boundary
-                    if edge_uses[index] == 2:
-                        trim.TrimType = rg.BrepTrimType.Mated if planar else rg.BrepTrimType.Seam
+                    owners = edge_uses[index]
+                    if len(owners) == 1:
+                        trim.TrimType = rg.BrepTrimType.Boundary
+                    elif owners == [face_index, face_index]:
+                        trim.TrimType = rg.BrepTrimType.Seam
+                    else:
+                        trim.TrimType = rg.BrepTrimType.Mated
                 trim.SetTolerances(_TOLERANCE, _TOLERANCE)
 
 
@@ -219,19 +263,18 @@ def read_component(component):
     faces = component["faces"]
     geometry_types = {face["surface"]["type"] for face in faces}
     _check_face_kinds(component["kind"], geometry_types)
-    planar = geometry_types == {"plane"}
     brep = rg.Brep()
     for point in component["vertices"]:
         brep.Vertices.Add(rg.Point3d(*point), _TOLERANCE)
     for record in component["edges"]:
         start, end = (brep.Vertices[index] for index in record["vertices"])
-        curve = _make_wire_curve(record, 3, planar)
+        curve = _make_wire_curve(record, 3)
         if start.Location.DistanceTo(curve.PointAtStart) > _TOLERANCE or end.Location.DistanceTo(curve.PointAtEnd) > _TOLERANCE:
             raise ValueError("An edge does not meet its recorded Rhino vertices.")
         curve_index = brep.AddEdgeCurve(curve)
         brep.Edges.Add(start, end, curve_index, _TOLERANCE)
 
-    _read_faces(brep, faces, planar, component["edges"])
+    _read_faces(brep, faces)
     # Derive native isoparametric flags and cached trim boxes from the geometry.
     brep.SetTolerancesBoxesAndFlags(False, False, False, False, True, False, False, True)
     _check_reconstruction(brep, component)

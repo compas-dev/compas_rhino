@@ -19,12 +19,13 @@ rendering is deferred until the host imports and docstrings are migrated.
 
 The `brep_codec` subpackage reads and writes validated `compas.brep.interchange`
 version 1 data using RhinoCommon. It supports millimetres, model and UV
-comparison tolerances of `1e-7`, and coincident edge and UV-trim parameter
-intervals. Verified cases include straight-edged planar solids and faces with
-holes, nested cavity shells, and individually trimmed rational NURBS faces.
-The codec can rechart uniform U-periodic surfaces to preserve seam-crossing
-trims, reconstruct two opposing trims on a shared seam edge, and retain a
-singular UV trim at a pole.
+comparison tolerances of `1e-7`, and independent edge and UV-trim
+parameter intervals. It exchanges planar faces and solids, spheres,
+cylinders, cones, ring tori, nested cavity shells, and individual trimmed
+rational NURBS faces. The codec converts analytic UV charts to COMPAS surface
+parameters. It can rechart uniform U-periodic NURBS surfaces to preserve
+seam-crossing trims, reconstruct opposing trims on a shared seam edge, and
+retain singular UV trims at poles.
 
 Build the standalone bundle from the repository checkout.
 
@@ -32,7 +33,7 @@ Build the standalone bundle from the repository checkout.
 python scripts/build_brep_codec_bundle.py
 ```
 
-The command writes `dist/compas-rhino8-brep-codec-1.0.0.zip`. Pass
+The command writes `dist/compas-rhino8-brep-codec-1.1.0.zip`. Pass
 `--output-dir` to choose a different directory. The bundle version tracks
 this distribution independently of the wire schema version. Its manifest
 contains the versions and SHA-256 digests of the codec, license, and readme.

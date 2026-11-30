@@ -1,6 +1,6 @@
 # Rhino 8 BRep interchange codec
 
-Bundle 1.0.0 reads and writes `compas.brep.interchange` version 1 using
+Bundle 1.1.0 reads and writes `compas.brep.interchange` version 1 using
 RhinoCommon in Rhino 8's embedded CPython. The codec uses only the Python
 standard library and RhinoCommon. `manifest.json` records the bundle and
 wire schema versions and gives the SHA-256 digest of each other archive file.
@@ -39,9 +39,15 @@ solid Breps. Each member retains its shells, including cavities. When
 importing the Rhino export in OCC, pass the JSON data to the external
 COMPAS 3 process and call `Brep.from_interchange_data(data, backend="occ")`.
 
-The codec accepts millimetres, model and UV tolerances of `1e-7`, and
-matching effective intervals for regular edge and UV-trim curves. Verified
-geometry includes straight-edged planar faces and solids, cavity shells,
-disjoint solid compounds and individually trimmed rational NURBS faces.
-The Rhino recharting path uses uniform U-periodic supports. The codec also
-handles two trims on a shared seam edge and singular trims at poles.
+The codec accepts millimetres and model and UV tolerances of `1e-7`.
+Solid geometry includes planes, spherical surfaces, cylinders, cones,
+and ring tori. Circular caps use native circle data for their edge and
+UV curves. Freeform geometry includes individually trimmed rational NURBS
+faces, with recharting for uniform U-periodic supports. The same
+representation preserves shared seam edges, singular trims at poles,
+cavity shells, and ordered disjoint solid compounds.
+
+Surface and edge records carry the corresponding COMPAS geometry data
+as plain JSON values. The codec converts between COMPAS UV coordinates
+and RhinoCommon parameters, preserving each trim's lift onto its edge or
+pole. Edge and UV-curve intervals are independent.

@@ -45,7 +45,7 @@ addopts = ["-ra", "--strict-markers", "--tb=short"]
 line-length = 179
 target-version = "py312"
 # The recovered sources are intentionally unchanged; expand lint coverage during migration.
-include = ["tasks.py", "tests/**/*.py", "scripts/**/*.py"]
+include = ["tasks.py", "tests/**/*.py", "scripts/**/*.py", "src/compas_rhino/brep_codec/**/*.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]

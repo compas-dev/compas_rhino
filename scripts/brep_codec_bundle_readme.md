@@ -1,6 +1,6 @@
 # Rhino 8 BRep interchange codec
 
-Bundle 1.1.0 reads and writes `compas.brep.interchange` version 1 using
+Bundle 1.2.0 reads and writes `compas.brep.interchange` version 1 using
 RhinoCommon in Rhino 8's embedded CPython. The codec uses only the Python
 standard library and RhinoCommon. `manifest.json` records the bundle and
 wire schema versions and gives the SHA-256 digest of each other archive file.
@@ -51,3 +51,8 @@ Surface and edge records carry the corresponding COMPAS geometry data
 as plain JSON values. The codec converts between COMPAS UV coordinates
 and RhinoCommon parameters, preserving each trim's lift onto its edge or
 pole. Edge and UV-curve intervals are independent.
+
+Imported element UUIDs and JSON attributes are stored on native Rhino
+vertices, edges, and faces. Export reads them from those elements using the
+current topology order. Native operations that create new elements need
+to copy their metadata explicitly when that behavior is desired.

@@ -27,13 +27,18 @@ parameters. It can rechart uniform U-periodic NURBS surfaces to preserve
 seam-crossing trims, reconstruct opposing trims on a shared seam edge, and
 retain singular UV trims at poles.
 
+Imported element UUIDs and JSON attributes are stored on native Rhino
+vertices, edges, and faces. Export reads them from those elements using the
+current topology order. Native operations that create new elements need
+to copy their metadata explicitly when that behavior is desired.
+
 Build the standalone bundle from the repository checkout.
 
 ```sh
 python scripts/build_brep_codec_bundle.py
 ```
 
-The command writes `dist/compas-rhino8-brep-codec-1.1.0.zip`. Pass
+The command writes `dist/compas-rhino8-brep-codec-1.2.0.zip`. Pass
 `--output-dir` to choose a different directory. The bundle version tracks
 this distribution independently of the wire schema version. Its manifest
 contains the versions and SHA-256 digests of the codec, license, and readme.

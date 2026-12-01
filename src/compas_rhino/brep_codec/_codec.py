@@ -15,6 +15,8 @@ from ._analytic import curve_record as circular_curve_record
 from ._analytic import make_curve as make_circular_curve
 from ._analytic import surface_for_face as analytic_surface_for_face
 from ._analytic import surface_record as analytic_surface_record
+from ._element_data import bind_element_data
+from ._element_data import extract_element_data
 from ._geometry import curve_data
 from ._geometry import interval
 from ._geometry import make_curve
@@ -144,6 +146,9 @@ def write_component(brep):
     }
     if kind == "solid":
         component["shells"] = shell_records(brep, face_components(brep))
+    metadata = extract_element_data(brep)
+    if metadata:
+        component["element_data"] = metadata
     return component
 
 
@@ -278,4 +283,6 @@ def read_component(component):
     # Derive native isoparametric flags and cached trim boxes from the geometry.
     brep.SetTolerancesBoxesAndFlags(False, False, False, False, True, False, False, True)
     _check_reconstruction(brep, component)
+    if "element_data" in component:
+        bind_element_data(brep, component["element_data"])
     return brep

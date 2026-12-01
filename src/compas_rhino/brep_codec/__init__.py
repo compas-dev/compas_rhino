@@ -3,6 +3,8 @@
 from typing import TYPE_CHECKING
 from typing import Union
 
+from ._element_data import validate_element_data
+
 if TYPE_CHECKING:
     from Rhino.Geometry import Brep
 
@@ -27,7 +29,8 @@ def read_brep(data: dict) -> "Union[Brep, tuple[Brep, ...]]":
     -------
     Brep or tuple[Brep, ...]
         A native Rhino BRep, or an ordered tuple of native solids for a
-        compound.
+        compound. Interchange IDs and attributes are attached to their
+        respective native elements.
 
     Raises
     ------
@@ -55,6 +58,8 @@ def read_brep(data: dict) -> "Union[Brep, tuple[Brep, ...]]":
     elif kind not in ("face", "solid") or count != 1 or components[0].get("kind") != kind:
         raise ValueError("Expected a single BRep component matching the document kind.")
 
+    validate_element_data(components)
+
     from ._codec import read_component
 
     if kind == "compound":
@@ -75,7 +80,8 @@ def write_brep(native: "Union[Brep, tuple[Brep, ...]]", *, units: str) -> dict:
     Returns
     -------
     dict
-        A COMPAS BRep interchange version 1 document.
+        A COMPAS BRep interchange version 1 document. Element metadata
+        follows the current native vertices, edges, and faces.
 
     Raises
     ------
@@ -105,6 +111,7 @@ def write_brep(native: "Union[Brep, tuple[Brep, ...]]", *, units: str) -> dict:
             raise TypeError("Expected a native Rhino BRep or a tuple of Rhino BRep solids.")
         components = [write_component(native)]
         kind = components[0]["kind"]
+    validate_element_data(components)
     return {
         "schema": _SCHEMA,
         "version": _VERSION,

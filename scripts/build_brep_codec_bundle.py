@@ -10,9 +10,9 @@ from zipfile import ZipFile
 from zipfile import ZipInfo
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE_VERSION = "1.1.0"
+_BUNDLE_VERSION = "1.2.0"
 _BUNDLE_NAME = f"compas-rhino8-brep-codec-{_BUNDLE_VERSION}.zip"
-_CODEC_FILES = ("__init__.py", "_analytic.py", "_codec.py", "_geometry.py", "_planar.py")
+_CODEC_FILES = ("__init__.py", "_analytic.py", "_codec.py", "_element_data.py", "_geometry.py", "_planar.py")
 _ZIP_EPOCH = (1980, 1, 1, 0, 0, 0)
 
 

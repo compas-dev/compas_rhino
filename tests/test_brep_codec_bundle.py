@@ -10,8 +10,8 @@ from zipfile import ZipFile
 
 _ROOT = Path(__file__).resolve().parents[1]
 _CODEC_SOURCE = _ROOT / "src" / "compas_rhino" / "brep_codec"
-_BUNDLE_NAME = "compas-rhino8-brep-codec-1.1.0.zip"
-_CODEC_FILES = {f"brep_codec/{name}" for name in ("__init__.py", "_analytic.py", "_codec.py", "_geometry.py", "_planar.py")}
+_BUNDLE_NAME = "compas-rhino8-brep-codec-1.2.0.zip"
+_CODEC_FILES = {f"brep_codec/{name}" for name in ("__init__.py", "_analytic.py", "_codec.py", "_element_data.py", "_geometry.py", "_planar.py")}
 
 
 def _build(output_dir: Path) -> Path:
@@ -31,7 +31,7 @@ def test_bundle_is_reproducible_and_contains_exact_codec_sources(tmp_path):
         assert bundle.namelist() == sorted(payload | {"manifest.json"})
         assert all(entry.date_time == (1980, 1, 1, 0, 0, 0) and entry.compress_type == ZIP_STORED for entry in bundle.infolist())
         assert json.loads(bundle.read("manifest.json")) == {
-            "bundle_version": "1.1.0",
+            "bundle_version": "1.2.0",
             "schema": "compas.brep.interchange",
             "schema_version": 1,
             "files": {name: sha256(bundle.read(name)).hexdigest() for name in payload},

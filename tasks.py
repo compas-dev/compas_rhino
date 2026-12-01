@@ -33,7 +33,7 @@ def build(ctx):
     """Build and verify both distribution formats."""
     run_python(ctx, "-m build")
     run_python(ctx, "scripts/verify_distribution.py")
-    run_python(ctx, "-m twine check dist/*")
+    run_python(ctx, "-m twine check dist/*.whl dist/*.tar.gz")
 
 
 @task

@@ -3,8 +3,8 @@
 Rhino integration for the COMPAS framework.
 
 This standalone repository preserves the package from COMPAS immediately before
-its removal in `7e009ac0dd6`. The complete recovered source and binary assets
-are unchanged. See [HISTORY.md](HISTORY.md) for provenance and history mapping.
+its removal in `7e009ac0dd6`. The plugin and installer paths
+retain their recovered behavior. See [HISTORY.md](HISTORY.md) for provenance and history mapping.
 
 ## Status and compatibility
 
@@ -18,6 +18,10 @@ and its own Python/.NET APIs; a regular CPython installation cannot run those
 features. The recovered installers, supported-host constants, and IronPython
 components are historical code, not a claim of support for those environments
 with Python 3.12 or COMPAS 3.x.
+
+The [Rhino 8 BRep interchange bundle](docs/modules.md#brep-interchange) runs in
+Rhino's embedded CPython. It exchanges plain BRep JSON with an external
+COMPAS 3 process, including the OCC codec.
 
 ## Development installation
 

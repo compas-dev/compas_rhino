@@ -3,13 +3,6 @@ from collections import deque
 import rhinoscriptsyntax as rs  # type: ignore
 import scriptcontext as sc  # type: ignore
 
-find_object = sc.doc.Objects.Find
-
-try:
-    purge_object = sc.doc.Objects.Purge
-except AttributeError:
-    purge_object = None
-
 
 # ==============================================================================
 # helpers
@@ -38,13 +31,13 @@ def find_objects_on_layer(name, include_hidden=True, include_children=True):
 
 def delete_objects_on_layer(name, include_hidden=True, include_children=False, purge=True):
     guids = find_objects_on_layer(name, include_hidden, include_children)
-    if purge and purge_object:
+    if purge:
         rs.EnableRedraw(False)
         for guid in guids:
-            obj = find_object(guid)
+            obj = sc.doc.Objects.Find(guid)
             if not obj:
                 continue
-            purge_object(obj.RuntimeSerialNumber)
+            sc.doc.Objects.Purge(obj.RuntimeSerialNumber)
         rs.EnableRedraw(True)
     else:
         rs.DeleteObjects(guids)
@@ -223,12 +216,12 @@ def clear_layer(name, include_hidden=True, include_children=True, purge=True):
         return
     guids = find_objects_on_layer(name, include_hidden, include_children)
     rs.EnableRedraw(False)
-    if purge and purge_object:
+    if purge:
         for guid in guids:
-            obj = find_object(guid)
+            obj = sc.doc.Objects.Find(guid)
             if not obj:
                 continue
-            purge_object(obj.RuntimeSerialNumber)
+            sc.doc.Objects.Purge(obj.RuntimeSerialNumber)
     else:
         rs.DeleteObjects(guids)
     rs.EnableRedraw(True)
@@ -270,12 +263,12 @@ def clear_layers(layers, include_children=True, include_hidden=True, purge=True)
     for name in layers:
         if rs.IsLayer(name):
             to_delete += find_objects_on_layer(name, include_hidden, include_children)
-    if purge and purge_object:
+    if purge:
         for guid in to_delete:
-            obj = find_object(guid)
+            obj = sc.doc.Objects.Find(guid)
             if not obj:
                 continue
-            purge_object(obj.RuntimeSerialNumber)
+            sc.doc.Objects.Purge(obj.RuntimeSerialNumber)
     else:
         rs.DeleteObjects(to_delete)
     rs.EnableRedraw(True)

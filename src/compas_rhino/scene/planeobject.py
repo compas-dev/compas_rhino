@@ -1,6 +1,5 @@
 import scriptcontext as sc  # type: ignore
 from compas.geometry import Frame
-from compas.scene import GeometryObject
 
 from compas_rhino.conversions import point_to_rhino
 from compas_rhino.conversions import transformation_to_rhino
@@ -9,28 +8,24 @@ from compas_rhino.conversions import vertices_and_faces_to_rhino
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoPlaneObject(RhinoSceneObject, GeometryObject):
+class RhinoPlaneObject(RhinoSceneObject):
     """Scene object for drawing planes.
 
     Parameters
     ----------
-    scale : float, optional
-        Scale factor.
-        Default is ``1.0``.
-    **kwargs : dict, optional
-        Additional keyword arguments.
+    sceneobject : :class:`compas.scene.PlaneObject`
+        The stable scene object to draw.
 
     Attributes
     ----------
     scale : float
-        Scale factor.
-        Default is ``1.0``.
+        The half size of the drawn plane, taken from the ``size`` of the scene object.
 
     """
 
-    def __init__(self, scale=1.0, **kwargs):
-        super(RhinoPlaneObject, self).__init__(**kwargs)
-        self.scale = scale
+    def __init__(self, sceneobject):
+        super().__init__(sceneobject)
+        self.scale = sceneobject.size
 
     def draw(self):
         """Draw the plane.

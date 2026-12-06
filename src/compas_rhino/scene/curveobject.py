@@ -1,5 +1,4 @@
 import scriptcontext as sc  # type: ignore
-from compas.scene import GeometryObject
 
 from compas_rhino.conversions import curve_to_rhino
 from compas_rhino.conversions import transformation_to_rhino
@@ -7,7 +6,7 @@ from compas_rhino.conversions import transformation_to_rhino
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoCurveObject(RhinoSceneObject, GeometryObject):
+class RhinoCurveObject(RhinoSceneObject):
     """Scene object for drawing curves."""
 
     def draw(self):
@@ -20,7 +19,7 @@ class RhinoCurveObject(RhinoSceneObject, GeometryObject):
 
         """
         attr = self.compile_attributes()
-        geometry = curve_to_rhino(self.geometry, domain=self.attributes.get("domain"))
+        geometry = curve_to_rhino(self.geometry)
         geometry.Transform(transformation_to_rhino(self.worldtransformation))
 
         self._guids = [sc.doc.Objects.AddCurve(geometry, attr)]

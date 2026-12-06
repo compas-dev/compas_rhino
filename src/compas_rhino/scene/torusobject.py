@@ -1,13 +1,12 @@
 import scriptcontext as sc  # type: ignore
 
-from compas.scene import GeometryObject
 from compas_rhino.conversions import torus_to_rhino_brep
 from compas_rhino.conversions import transformation_to_rhino
 
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoTorusObject(RhinoSceneObject, GeometryObject):
+class RhinoTorusObject(RhinoSceneObject):
     """Scene object for drawing torus shapes."""
 
     def draw(self):

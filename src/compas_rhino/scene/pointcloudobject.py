@@ -2,7 +2,6 @@
 
 import Rhino
 import scriptcontext as sc
-from compas.scene import GeometryObject
 
 from compas_rhino.conversions import point_to_rhino
 from compas_rhino.conversions import transformation_to_rhino
@@ -10,7 +9,7 @@ from compas_rhino.conversions import transformation_to_rhino
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoPointcloudObject(RhinoSceneObject, GeometryObject):
+class RhinoPointcloudObject(RhinoSceneObject):
     """Draw a COMPAS point cloud as a native Rhino point cloud."""
 
     def draw(self):

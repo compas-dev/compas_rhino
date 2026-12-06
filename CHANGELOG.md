@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Draw scenes through `draw` and `clear` operations of the `"Rhino"` context, for the stable scene objects of COMPAS core. The `Rhino*Object` classes become transient drawing helpers, and scene objects no longer take the `layer`, `group`, `disjoint`, or `domain` options.
 - Draw analytic surfaces from their tessellation and planar regions from their polygonal surface, using the current core conversions.
 - Migrate plugin discovery and scene drawing to the COMPAS 3 development API.
 - Add PlanarRegion and PolygonalSurface visualization and host regression tests.

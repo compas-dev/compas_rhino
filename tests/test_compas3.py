@@ -5,7 +5,7 @@ import pytest
 from compas.datastructures import Graph
 from compas.datastructures import Mesh
 from compas.datastructures import VolMesh
-from compas.scene import SceneObject
+from compas.scene import Scene
 
 pytest.importorskip("Rhino")
 
@@ -51,16 +51,14 @@ def specimens():
 @pytest.mark.parametrize("item", specimens(), ids=lambda item: type(item).__name__)
 def test_draw_compas3_geometry(item):
     before = item.__data__
-    obj = SceneObject(item=item, context="Rhino")
+    scene = Scene(context="Rhino")
+    obj = scene.add(item)
     try:
         drawn = obj.draw()
         assert drawn
         assert item.__data__ == before
     finally:
-        import scriptcontext as sc
-
-        for guid in obj.guids:
-            sc.doc.Objects.Delete(guid, True)
+        scene.clear(clear_scene=False)
 
 
 def test_nurbs_surface_weighted_rectangular_roundtrip():
@@ -154,8 +152,7 @@ def test_parent_transform_changes_are_visible_on_redraw():
             location = sc.doc.Objects.Find(drawn[0]).Geometry.Location
             assert [location.X, location.Y, location.Z] == pytest.approx([x, 0, 0])
         finally:
-            for guid in obj.guids:
-                sc.doc.Objects.Delete(guid, True)
+            scene.clear(clear_scene=False)
     assert list(point) == [0, 0, 0]
 
 

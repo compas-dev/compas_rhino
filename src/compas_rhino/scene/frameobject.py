@@ -1,28 +1,24 @@
 import scriptcontext as sc  # type: ignore
 
 from compas.colors import Color
-from compas.scene import GeometryObject
 from compas_rhino.conversions import point_to_rhino
 from compas_rhino.conversions import transformation_to_rhino
 
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoFrameObject(RhinoSceneObject, GeometryObject):
+class RhinoFrameObject(RhinoSceneObject):
     """Scene object for drawing frames.
 
     Parameters
     ----------
-    scale: float, optional
-        Scale factor that controls the length of the axes.
-    **kwargs : dict, optional
-        Additional keyword arguments.
+    sceneobject : :class:`compas.scene.FrameObject`
+        The stable scene object to draw.
 
     Attributes
     ----------
     scale : float
-        Scale factor that controls the length of the axes.
-        Default is ``1.0``.
+        The length of the axes, taken from the ``size`` of the scene object.
     color_origin : :class:`compas.colors.Color`
         Default is ``Color.black()``.
     color_xaxis : :class:`compas.colors.Color`
@@ -34,9 +30,9 @@ class RhinoFrameObject(RhinoSceneObject, GeometryObject):
 
     """
 
-    def __init__(self, scale=1.0, **kwargs):
-        super(RhinoFrameObject, self).__init__(**kwargs)
-        self.scale = scale or 1.0
+    def __init__(self, sceneobject):
+        super().__init__(sceneobject)
+        self.scale = sceneobject.size
         self.color_origin = Color.black()
         self.color_xaxis = Color.red()
         self.color_yaxis = Color.green()

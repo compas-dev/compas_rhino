@@ -1,13 +1,12 @@
 import scriptcontext as sc  # type: ignore
 
-from compas.scene import GeometryObject
 from compas_rhino.conversions import transformation_to_rhino
 from compas_rhino.conversions import vertices_and_faces_to_rhino
 
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoPolygonObject(RhinoSceneObject, GeometryObject):
+class RhinoPolygonObject(RhinoSceneObject):
     """Scene object for drawing polygons."""
 
     def draw(self):

@@ -5,7 +5,6 @@ import compas_rhino.objects
 from compas.colors import Color
 from compas.geometry import Line
 from compas.geometry import centroid_points
-from compas.scene import MeshObject
 from compas_rhino.conversions import line_to_rhino
 from compas_rhino.conversions import point_to_rhino
 from compas_rhino.conversions import transformation_to_rhino
@@ -15,11 +14,13 @@ from .helpers import ngon
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoMeshObject(RhinoSceneObject, MeshObject):
+class RhinoMeshObject(RhinoSceneObject):
     """Scene object for drawing mesh data structures.
 
     Parameters
     ----------
+    sceneobject : :class:`compas.scene.MeshObject`
+        The stable scene object to draw.
     disjoint : bool, optional
         Draw the faces of the mesh disjointed.
         Default is ``False``.
@@ -29,8 +30,6 @@ class RhinoMeshObject(RhinoSceneObject, MeshObject):
         The name of the group for the edges.
     facegroup : str, optional
         The name of the group for the faces.
-    **kwargs : dict, optional
-        Additional keyword arguments.
 
     Attributes
     ----------
@@ -46,8 +45,8 @@ class RhinoMeshObject(RhinoSceneObject, MeshObject):
 
     """
 
-    def __init__(self, disjoint=False, vertexgroup=None, edgegroup=None, facegroup=None, **kwargs):
-        super(RhinoMeshObject, self).__init__(**kwargs)
+    def __init__(self, sceneobject, disjoint=False, vertexgroup=None, edgegroup=None, facegroup=None):
+        super().__init__(sceneobject)
         self.disjoint = disjoint
         self._guid_mesh = None
         self._guid_face = {}

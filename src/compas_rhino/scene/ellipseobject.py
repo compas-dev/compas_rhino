@@ -1,13 +1,12 @@
 import scriptcontext as sc  # type: ignore
 
-from compas.scene import GeometryObject
 from compas_rhino.conversions import ellipse_to_rhino
 from compas_rhino.conversions import transformation_to_rhino
 
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoEllipseObject(RhinoSceneObject, GeometryObject):
+class RhinoEllipseObject(RhinoSceneObject):
     """Scene object for drawing ellipses."""
 
     def draw(self):

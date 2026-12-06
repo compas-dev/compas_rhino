@@ -4,7 +4,6 @@ from Rhino.Geometry import TextDot  # type: ignore
 import compas_rhino.objects
 from compas.geometry import Line
 from compas.geometry import centroid_points
-from compas.scene import VolMeshObject
 from compas_rhino.conversions import line_to_rhino
 from compas_rhino.conversions import point_to_rhino
 from compas_rhino.conversions import vertices_and_faces_to_rhino
@@ -13,11 +12,13 @@ from .helpers import ngon
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoVolMeshObject(RhinoSceneObject, VolMeshObject):
+class RhinoVolMeshObject(RhinoSceneObject):
     """Scene object for drawing volmesh data structures.
 
     Parameters
     ----------
+    sceneobject : :class:`compas.scene.VolMeshObject`
+        The stable scene object to draw.
     disjoint : bool, optional
         Draw the faces of the mesh disjointed.
         Default is ``True``.
@@ -29,8 +30,6 @@ class RhinoVolMeshObject(RhinoSceneObject, VolMeshObject):
         The name of the group for the faces.
     cellgroup : str, optional
         The name of the group for the cells.
-    **kwargs : dict, optional
-        Additional keyword arguments.
 
     Attributes
     ----------
@@ -48,8 +47,8 @@ class RhinoVolMeshObject(RhinoSceneObject, VolMeshObject):
 
     """
 
-    def __init__(self, disjoint=True, vertexgroup=None, edgegroup=None, facegroup=None, cellgroup=None, **kwargs):
-        super(RhinoVolMeshObject, self).__init__(**kwargs)
+    def __init__(self, sceneobject, disjoint=True, vertexgroup=None, edgegroup=None, facegroup=None, cellgroup=None):
+        super().__init__(sceneobject)
         self.disjoint = disjoint
         self._guids_vertices = None
         self._guids_edges = None

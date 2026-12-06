@@ -91,7 +91,8 @@ def test_brep_roundtrip_copy_transform_and_topology():
     from compas.data import json_loads
 
     brep = g.Brep.from_box(g.Box(1))
-    restored = json_loads(json_dumps(brep))
+    with g.brep_json_context(backend="rhino", units="mm"):
+        restored = json_loads(json_dumps(brep))
     assert type(restored) is g.Brep
     assert restored.is_valid
     assert restored.volume == pytest.approx(1)
@@ -131,7 +132,8 @@ def test_brep_primitive_roundtrip(factory, shape):
     from compas.data import json_loads
 
     original = getattr(g.Brep, factory)(shape)
-    restored = json_loads(json_dumps(original))
+    with g.brep_json_context(backend="rhino", units="mm"):
+        restored = json_loads(json_dumps(original))
     assert restored.is_valid
     assert restored.volume == pytest.approx(original.volume)
 

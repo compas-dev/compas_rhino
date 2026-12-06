@@ -32,6 +32,21 @@ vertices, edges, and faces. Export reads them from those elements using the
 current topology order. Native operations that create new elements need
 to copy their metadata explicitly when that behavior is desired.
 
+In COMPAS, the codec is registered as the `rhino` BRep interchange backend, so
+core Breps with a native Rhino BRep serialize to JSON. Declare the units, and
+select the reader when loading:
+
+```python
+import compas
+from compas.geometry import Box, Brep, brep_json_context
+
+brep = Brep.from_box(Box(10))
+with brep_json_context(backend="rhino", units="mm"):
+    copy = compas.json_loads(compas.json_dumps(brep))
+```
+
+A compound is read as one native Rhino BRep that contains all its solids.
+
 Build the standalone bundle from the repository checkout.
 
 ```sh

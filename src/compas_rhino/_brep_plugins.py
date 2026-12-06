@@ -151,16 +151,37 @@ def from_native(native_brep):
     return Brep(native_brep)
 
 
-@plugin(category="brep-serialization", requires=["Rhino"], priority=100)
-def brep_to_data(brep):
-    return _adapter(brep).__data__
+@plugin(category="brep-interchange", pluggable_name="rhino.read", requires=["Rhino"])
+def read_brep_interchange(data):
+    """Reconstruct BRep interchange data as one native Rhino BRep."""
+    import Rhino.Geometry as rg
+
+    from compas_rhino.brep_codec import read_brep
+
+    native = read_brep(data)
+    if not isinstance(native, tuple):
+        return native
+    # A core Brep wraps one native BRep, so join the solids of a compound.
+    compound = rg.Brep()
+    for solid in native:
+        compound.Append(solid)
+    return compound
 
 
-@plugin(category="brep-serialization", requires=["Rhino"], priority=100)
-def brep_rebuild(brep, data):
-    from compas_rhino.geometry.brep import RhinoBrep
+@plugin(category="brep-interchange", pluggable_name="rhino.write", requires=["Rhino"])
+def write_brep_interchange(native, *, units):
+    """Write a native Rhino BRep as BRep interchange data."""
+    from compas_rhino.brep_codec import write_brep
 
-    brep._native_brep = RhinoBrep.__from_data__(data).native_brep
+    return write_brep(native, units=units)
+
+
+@plugin(category="brep-interchange", pluggable_name="writer_backend", requires=["Rhino"])
+def brep_interchange_writer_backend(native):
+    """Claim native Rhino BReps for the Rhino interchange writer."""
+    import Rhino.Geometry as rg
+
+    return "rhino" if isinstance(native, rg.Brep) else None
 
 
 @plugin(category="brep-queries", requires=["Rhino"], priority=100)

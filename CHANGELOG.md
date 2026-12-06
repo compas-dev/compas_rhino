@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Serialize core `Brep` objects with native Rhino BReps through the RhinoCommon BRep interchange codec, registered as the `rhino` reader and writer of COMPAS core. The codec writes millimetres, so declare `units="mm"` and read with `brep_json_context(backend="rhino")`. Remove the `brep-serialization` plugins, which core no longer declares.
 - Draw scenes through `draw` and `clear` operations of the `"Rhino"` context, for the stable scene objects of COMPAS core. The `Rhino*Object` classes become transient drawing helpers, and scene objects no longer take the `layer`, `group`, `disjoint`, or `domain` options.
 - Draw analytic surfaces from their tessellation and planar regions from their polygonal surface, using the current core conversions.
 - Migrate plugin discovery and scene drawing to the COMPAS 3 development API.

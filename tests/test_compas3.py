@@ -270,3 +270,11 @@ def test_curve_and_surface_from_native():
     plane = Rhino.Geometry.PlaneSurface(Rhino.Geometry.Plane.WorldXY, Rhino.Geometry.Interval(0, 1), Rhino.Geometry.Interval(0, 1))
     surface = g.Surface.from_native(plane)
     assert list(surface.point_at(1, 1)) == pytest.approx([1, 1, 0])
+
+
+def test_scene_detects_the_rhino_context_in_rhino_scripts():
+    import Rhino
+    import scriptcontext
+
+    assert isinstance(scriptcontext.doc, Rhino.RhinoDoc)
+    assert Scene().context == "Rhino"

@@ -35,6 +35,7 @@ from compas.geometry import Vector
 import inspect
 
 from compas.scene import SceneObject
+from compas.scene import register_scene_context_detector
 from compas.scene import register_scene_operation
 
 import compas_rhino
@@ -126,7 +127,16 @@ def clear(scene, sceneobject, runtime, resources):
     compas_rhino.objects.delete_objects(resources, purge=True)
 
 
+def is_running():
+    """Return whether code runs against the Rhino document, not in a Grasshopper component."""
+    import Rhino
+    import scriptcontext
+
+    return isinstance(scriptcontext.doc, Rhino.RhinoDoc)
+
+
 def register_scene_operations():
-    """Register the draw and clear operations of the ``"Rhino"`` context."""
+    """Register the draw and clear operations and the detector of the ``"Rhino"`` context."""
     register_scene_operation("Rhino", SceneObject, "draw", draw)
     register_scene_operation("Rhino", SceneObject, "clear", clear)
+    register_scene_context_detector("Rhino", is_running)

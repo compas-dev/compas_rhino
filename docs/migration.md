@@ -24,9 +24,10 @@ and discovered through package metadata.
 - Analytic surfaces draw through sampled meshes; native Rhino NURBS surfaces
   remain native in Rhino and Grasshopper.
 - Unbounded Hyperbola/Parabola visualization samples parameter range `[-1, 1]`.
-- Use `Scene(context="Rhino")` and `scene.add(item)`, or pass the context to
-  `scene.draw(context="Rhino")`. Automatic context selection is ambiguous when
-  multiple frontends register.
+- `Scene()` selects the `"Rhino"` context in Rhino scripts and the
+  `"Grasshopper"` context inside Grasshopper components, as in COMPAS 2. Pass
+  `Scene(context="Rhino")` or `scene.draw(context="Rhino")` to choose it
+  explicitly.
 - `scene.draw()` no longer redraws the views; call `compas_rhino.redraw()` when
   the views do not update by themselves.
 

@@ -114,7 +114,7 @@ def test_mesh_boolean_volume(operation, expected):
     second = g.Box(1, frame=g.Frame([0.5, 0.25, 0.125], [1, 0, 0], [0, 1, 0])).to_tessellation().to_vertices_and_triangles()
     vertices, faces = getattr(g, "boolean_" + operation + "_mesh_mesh")(A=first, B=second)
     assert all(len(face) == 3 for face in faces)
-    assert Mesh.from_vertices_and_faces(vertices, faces).volume() == pytest.approx(expected)
+    assert Mesh.from_vertices_and_faces(vertices, faces).volume == pytest.approx(expected)
 
 
 @pytest.mark.parametrize(
@@ -213,7 +213,7 @@ def test_mesh_boolean_accepts_numpy_buffers():
     A = (np.array(first.vertices, dtype=np.float32), np.array(first.triangles, dtype=np.int64))
     B = (np.array(second.vertices, dtype=np.float32), np.array(second.triangles, dtype=np.int64))
     vertices, faces = g.boolean_union_mesh_mesh(A, B)
-    assert Mesh.from_vertices_and_faces(vertices, faces).volume() == pytest.approx(1.671875)
+    assert Mesh.from_vertices_and_faces(vertices, faces).volume == pytest.approx(1.671875)
 
 
 def test_trimesh_slice():

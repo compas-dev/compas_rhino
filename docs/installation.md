@@ -1,6 +1,6 @@
 # Installation
 
-This package requires Python 3.9+ and COMPAS `>=3.0.0.dev0,<4`.
+This package requires Python 3.9+ and COMPAS `>=3,<4`.
 Rhino features must run inside the application with its Python APIs available.
 See [migration notes](migration.md) for tested host versions and API limitations.
 

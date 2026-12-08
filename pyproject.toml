@@ -18,7 +18,7 @@ classifiers = [
     "Programming Language :: Python :: 3.9",
     "Topic :: Scientific/Engineering",
 ]
-dependencies = ["compas>=3.0.0.dev0,<4"]
+dependencies = ["compas>=3,<4"]
 
 [project.optional-dependencies]
 dev = ["build", "invoke", "pytest", "ruff", "twine", "tomli; python_version < '3.11'"]

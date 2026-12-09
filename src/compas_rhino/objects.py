@@ -7,13 +7,6 @@ import System  # type: ignore
 
 import compas_rhino
 
-find_object = sc.doc.Objects.Find
-
-try:
-    purge_object = sc.doc.Objects.Purge
-except AttributeError:
-    purge_object = None
-
 
 # ==============================================================================
 # Deprecated
@@ -449,7 +442,7 @@ def get_object_attributes(guid):
     dict[str, Any]
 
     """
-    o = find_object(guid)
+    o = sc.doc.Objects.Find(guid)
     u = o.Attributes.UserDictionary
     a = {}
     if u.Count:
@@ -478,7 +471,7 @@ def set_object_attributes(guid, attr):
         If the operation fails.
 
     """
-    o = find_object(guid)
+    o = sc.doc.Objects.Find(guid)
     u = o.Attributes.UserDictionary
     for name, value in iter(attr.items()):
         try:
@@ -600,7 +593,7 @@ def delete_object(guid, purge=None, redraw=True):
     """
     if purge is None:
         purge = compas_rhino.PURGE_ON_DELETE
-    if purge and purge_object:
+    if purge:
         purge_objects([guid], redraw=redraw)
     else:
         delete_objects([guid], purge, redraw=redraw)
@@ -628,7 +621,7 @@ def delete_objects(guids, purge=None, redraw=True):
     """
     if purge is None:
         purge = compas_rhino.PURGE_ON_DELETE
-    if purge and purge_object:
+    if purge:
         purge_objects(guids, redraw=redraw)
     else:
         rs.EnableRedraw(False)
@@ -657,15 +650,13 @@ def purge_objects(guids, redraw=True):
     None
 
     """
-    if not purge_object:
-        raise RuntimeError("Cannot purge outside Rhino script context")
     rs.EnableRedraw(False)
     for guid in guids:
         if rs.IsObject(guid):
             if rs.IsObjectHidden(guid):
                 rs.ShowObject(guid)
-            o = find_object(guid)
-            purge_object(o.RuntimeSerialNumber)
+            o = sc.doc.Objects.Find(guid)
+            sc.doc.Objects.Purge(o.RuntimeSerialNumber)
     if redraw:
         rs.EnableRedraw(True)
         sc.doc.Views.Redraw()

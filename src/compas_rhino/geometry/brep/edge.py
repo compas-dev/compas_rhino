@@ -1,11 +1,11 @@
 import Rhino  # type: ignore
-
 from compas.geometry import Arc
 from compas.geometry import BrepEdge
 from compas.geometry import Circle
 from compas.geometry import Ellipse
 from compas.geometry import Frame
 from compas.geometry import Line
+
 from compas_rhino.conversions import arc_to_compas
 from compas_rhino.conversions import arc_to_rhino
 from compas_rhino.conversions import circle_to_compas
@@ -132,6 +132,16 @@ class RhinoBrepEdge(BrepEdge):
     @property
     def end_vertex(self):
         return self._end_vertex
+
+    @property
+    def first_vertex(self):
+        """The start vertex under the core Brep edge contract."""
+        return self.start_vertex
+
+    @property
+    def last_vertex(self):
+        """The end vertex under the core Brep edge contract."""
+        return self.end_vertex
 
     @property
     def vertices(self):

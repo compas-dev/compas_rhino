@@ -7,10 +7,8 @@ import Rhino  # type: ignore
 import scriptcontext  # type: ignore
 import System  # type: ignore
 
-from compas.plugins import plugin
 
 
-@plugin(category="trimesh", requires=["Rhino"])
 def trimesh_gaussian_curvature(M):
     r"""Compute the discrete Gaussian curvature of a triangle mesh.
 
@@ -48,10 +46,10 @@ def trimesh_gaussian_curvature(M):
     --------
     Make a mesh from scratch
     >>> from compas.geometry import Sphere
-    >>> sphere = Sphere([1, 1, 1], 1)
+    >>> sphere = Sphere.from_point_and_radius([1, 1, 1], 1)
     >>> sphere = Mesh.from_shape(sphere, u=30, v=30)
     >>> sphere.quads_to_triangles()
-    >>> M = sphere.to_vertices_and_faces()
+    >>> M = sphere.to_tessellation().to_vertices_and_triangles()
 
     Compute the discrete Gaussian curvature
     >>> K = trimesh_gaussian_curvature(M)
@@ -99,10 +97,7 @@ def trimesh_gaussian_curvature(M):
     return K
 
 
-trimesh_gaussian_curvature.__plugin__ = True
 
-
-@plugin(category="trimesh", requires=["Rhino"])
 def trimesh_mean_curvature(M):
     r"""Compute the discrete mean curvature of a triangle mesh.
 
@@ -142,10 +137,10 @@ def trimesh_mean_curvature(M):
     --------
     Make a mesh from scratch
     >>> from compas.geometry import Sphere
-    >>> sphere = Sphere([1, 1, 1], 1)
+    >>> sphere = Sphere.from_point_and_radius([1, 1, 1], 1)
     >>> sphere = Mesh.from_shape(sphere, u=30, v=30)
     >>> sphere.quads_to_triangles()
-    >>> M = sphere.to_vertices_and_faces()
+    >>> M = sphere.to_tessellation().to_vertices_and_triangles()
 
     Compute the discrete mean curvature
     >>> H = trimesh_mean_curvature(M)
@@ -207,10 +202,7 @@ def trimesh_mean_curvature(M):
     return H
 
 
-trimesh_mean_curvature.__plugin__ = True
 
-
-@plugin(category="trimesh", requires=["Rhino"])
 def trimesh_principal_curvature(M):
     r"""Compute the principal curvature of a triangle mesh.
 
@@ -250,10 +242,10 @@ def trimesh_principal_curvature(M):
     --------
     Make a mesh from scratch
     >>> from compas.geometry import Sphere
-    >>> sphere = Sphere([1, 1, 1], 1)
+    >>> sphere = Sphere.from_point_and_radius([1, 1, 1], 1)
     >>> sphere = Mesh.from_shape(sphere, u=30, v=30)
     >>> sphere.quads_to_triangles()
-    >>> M = sphere.to_vertices_and_faces()
+    >>> M = sphere.to_tessellation().to_vertices_and_triangles()
 
     Compute the discrete principal curvature
     >>> H = trimesh_principal_curvature(M)
@@ -296,8 +288,6 @@ def trimesh_principal_curvature(M):
     # (4) Output
     return k1, k2
 
-
-trimesh_principal_curvature.__plugin__ = True
 
 
 def trimesh_barycentric_area(mesh):

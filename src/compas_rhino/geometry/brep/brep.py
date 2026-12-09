@@ -1,7 +1,4 @@
 import Rhino  # type: ignore
-import rhinoscriptsyntax as rs  # type: ignore
-
-import compas_rhino.objects
 from compas.datastructures import Mesh
 from compas.geometry import Brep
 from compas.geometry import BrepError
@@ -13,6 +10,7 @@ from compas.geometry import Plane
 from compas.geometry import Point
 from compas.geometry import Polyline
 from compas.tolerance import TOL
+
 from compas_rhino.conversions import box_to_rhino
 from compas_rhino.conversions import cone_to_rhino
 from compas_rhino.conversions import curve_to_compas
@@ -37,26 +35,50 @@ from .builder import _RhinoBrepBuilder
 from .edge import RhinoBrepEdge
 from .face import RhinoBrepFace
 from .loop import RhinoBrepLoop
+from .trim import RhinoBrepTrim
 from .vertex import RhinoBrepVertex
 
 
+def _file_io(filepath):
+    """Return the RhinoCommon reader and writer types and their options for a STEP or IGES file."""
+    extension = filepath.lower().rsplit(".", 1)[-1]
+    if extension in ("step", "stp"):
+        return Rhino.FileIO.FileStp, Rhino.FileIO.FileStpReadOptions, Rhino.FileIO.FileStpWriteOptions
+    if extension in ("iges", "igs"):
+        return Rhino.FileIO.FileIgs, Rhino.FileIO.FileIgsReadOptions, Rhino.FileIO.FileIgsWriteOptions
+    raise ValueError("Expected a STEP or IGES file, not: {}".format(filepath))
+
+
 def _export_brep_to_file(brep, filepath):
-    objects = Rhino.RhinoDoc.ActiveDoc.Objects
-    obj_id = objects.Add(brep)
-    obj = objects.Find(obj_id)
-    obj.Select(True)
-    rs.Command('_-Export "' + filepath + '" _Enter', False)
-    objects.Delete(obj_id, True)
+    # A headless document keeps the active document and the user interface untouched.
+    file_type, _, write_options = _file_io(filepath)
+    doc = Rhino.RhinoDoc.CreateHeadless(None)
+    try:
+        doc.Objects.AddBrep(brep)
+        if not file_type.Write(filepath, doc, write_options()):
+            raise BrepError("Rhino could not write the file: {}".format(filepath))
+    finally:
+        doc.Dispose()
 
 
 def _import_brep_from_file(filepath):
-    # TODO: this only seems to work in ScriptEditor (AKA rhino, not GH)
-    rs.Command('_-Import "' + filepath + '" _Enter', False)
-    guid = rs.LastCreatedObjects()[0]  # this fails, could be Rhino bug
-    obj = compas_rhino.objects.find_object(guid)
-    geometry = obj.Geometry.Duplicate()
-    compas_rhino.objects.delete_object(guid)
-    return RhinoBrep.from_native(geometry)
+    file_type, read_options, _ = _file_io(filepath)
+    doc = Rhino.RhinoDoc.CreateHeadless(None)
+    try:
+        if not file_type.Read(filepath, doc, read_options()):
+            raise BrepError("Rhino could not read the file: {}".format(filepath))
+        result = Rhino.Geometry.Brep()
+        for obj in doc.Objects:
+            geometry = obj.Geometry
+            if isinstance(geometry, Rhino.Geometry.Extrusion):
+                geometry = geometry.ToBrep()
+            if isinstance(geometry, Rhino.Geometry.Brep):
+                result.Append(geometry)
+        if result.Faces.Count == 0:
+            raise BrepError("The file contains no Breps: {}".format(filepath))
+        return RhinoBrep.from_native(result)
+    finally:
+        doc.Dispose()
 
 
 def _join_meshes(meshes):
@@ -218,7 +240,7 @@ class RhinoBrep(Brep):
     @property
     def trims(self):
         if self._brep:
-            return [RhinoBrepEdge(trim) for trim in self._brep.Trims]
+            return [RhinoBrepTrim(trim) for trim in self._brep.Trims]
 
     @property
     def loops(self):
@@ -457,12 +479,12 @@ class RhinoBrep(Brep):
 
     @classmethod
     def from_cylinder(cls, cylinder):
-        """Create a RhinoBrep from a box.
+        """Create a RhinoBrep from a cylinder.
 
         Parameters
         ----------
-        box : :class:`compas.geometry.Box`
-            The box geometry of the brep.
+        cylinder : :class:`compas.geometry.Cylinder`
+            The cylinder geometry of the brep.
 
         Returns
         -------
@@ -622,8 +644,8 @@ class RhinoBrep(Brep):
 
         Parameters
         ----------
-        curve : :class:`compas.geometry.Curve`
-            The curve to extrude
+        path : :class:`compas.geometry.Curve`
+            The curve to extrude along.
         radius : float
             The radius of the pipe.
         cap_mode : literal('none', 'flat', 'round'), optional

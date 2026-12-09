@@ -2,42 +2,37 @@
 
 Rhino integration for the COMPAS framework.
 
-This standalone repository preserves the package from COMPAS immediately before
-its removal in `7e009ac0dd6`. The complete recovered source and binary assets
-are unchanged. See [HISTORY.md](HISTORY.md) for provenance and history mapping.
+Until COMPAS 2, this package was part of the `compas` distribution. It was
+extracted with its Git history before its removal in `7e009ac0dd6`; see
+[HISTORY.md](HISTORY.md) for provenance.
 
-## Status and compatibility
+## Installation
 
-This is an extraction baseline for the move toward COMPAS 3.x, retaining the
-original package version `2.15.0`. It is **not yet ported to COMPAS 3.x**.
-The dependency is deliberately constrained to `compas>=2.15,<3` until the API
-migration and host tests are complete. See [TODO.md](TODO.md).
-
-The standalone project targets Python 3.12+. Host integration requires Rhino
-and its own Python/.NET APIs; a regular CPython installation cannot run those
-features. The recovered installers, supported-host constants, and IronPython
-components are historical code, not a claim of support for those environments
-with Python 3.12 or COMPAS 3.x.
-
-## Development installation
+In Rhino 8, add `# r: compas_rhino` at the top of a Python 3 script. Elsewhere:
 
 ```bash
-python -m pip install -e ".[dev,docs]"
-invoke test
-invoke lint
-invoke build
-invoke docs
+pip install compas_rhino
 ```
 
-Use a clean, disposable environment. COMPAS 2.x also bundles these integration
-modules; install the standalone integrations after COMPAS and recreate the
-environment when switching versions rather than uninstalling overlapping packages. For development against a local COMPAS checkout, install
-that checkout editable first, provided its API matches the dependency constraint.
-The COMPAS 3.x development branch requires the migration work listed in TODO.md.
+Requires COMPAS 3 and Python 3.9+. IronPython is not supported. See the
+[documentation](https://compas.dev/compas_rhino/) and the
+[migration notes](docs/migration.md) for what changed since COMPAS 2.
 
-Host modules such as `Rhino`, `Grasshopper`, `System`, `rhinoscriptsyntax`,
-`scriptcontext`, `bpy`, and `mathutils` come from the host application. Do not
-install unrelated packages with these names as substitutes.
+The [Rhino 8 BRep interchange bundle](docs/modules.md#brep-interchange) runs in
+Rhino's embedded CPython. It exchanges plain BRep JSON with an external
+COMPAS 3 process, including the OCC codec.
+
+## Development
+
+```bash
+uv sync --group dev --group docs
+uv run pytest
+uv run ruff check .
+uv run mkdocs serve
+```
+
+Host modules such as `Rhino`, `System`, `rhinoscriptsyntax` and `scriptcontext`
+come from Rhino. Do not install unrelated packages with these names as substitutes.
 
 ## Repository layout
 
@@ -47,7 +42,7 @@ install unrelated packages with these names as substitutes.
 - `archive/compas-docs`: host-specific documentation recovered from COMPAS.
 - `provenance`: original blob inventory and original-to-filtered commit maps.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for checks and release setup.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for checks and releases.
 
 ## License
 

@@ -1,13 +1,12 @@
 import scriptcontext as sc  # type: ignore
 
-from compas.scene import GeometryObject
 from compas_rhino.conversions import box_to_rhino
 from compas_rhino.conversions import transformation_to_rhino
 
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoBoxObject(RhinoSceneObject, GeometryObject):
+class RhinoBoxObject(RhinoSceneObject):
     """Scene object for drawing box shapes."""
 
     def draw(self):

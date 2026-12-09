@@ -4,11 +4,10 @@ import random
 import shutil
 import string
 import subprocess
+import sys
 from typing import Optional
 
-import compas
-
-executable = "python" if compas.WINDOWS else "python3.9"
+executable = "python" if (sys.platform == "win32") else "python3.9"
 rhinocode = pathlib.Path().home() / ".rhinocode"
 rhinopython = rhinocode / "py39-rh8" / executable
 site_envs = rhinocode / "py39-rh8" / "site-envs"

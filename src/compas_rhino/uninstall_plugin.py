@@ -1,7 +1,7 @@
 import os
 
 import compas_rhino
-from compas._os import remove_symlink
+from compas_rhino._filesystem import remove_symlink
 
 
 def uninstall_plugin(plugin, version=None):

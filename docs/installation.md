@@ -1,22 +1,38 @@
 # Installation
 
-The standalone package requires Python 3.12+ and COMPAS `>=2.15,<3`.
-Rhino features must run with the host application's Python/.NET APIs available.
-The historical installers and host version constants have not been revalidated
-for this Python baseline. See the repository's TODO.md before attempting a deployment.
+`compas_rhino` requires Python 3.9+ and COMPAS 3.
 
-For local development, clone this repository and run:
+## In Rhino 8
 
-```bash
-python -m pip install -e ".[dev,docs]"
-invoke test
-invoke lint
-invoke build
-invoke docs
+Add a requirements comment at the top of a Python 3 script in the Rhino Script
+Editor, or in a Grasshopper Python 3 component:
+
+```python
+# r: compas_rhino
 ```
 
+Rhino installs the package and its dependencies, including `compas`, from PyPI
+the first time the script runs. IronPython is not supported.
 
+## Outside Rhino
 
-Do not install similarly named PyPI packages to substitute for application APIs.
-Host smoke tests skip when the application is unavailable; full integration
-validation must run inside the selected host and Python version.
+```bash
+pip install compas_rhino
+```
+
+The Rhino-specific modules import `Rhino`, `scriptcontext` and
+`rhinoscriptsyntax`, which only exist inside Rhino. Do not install unrelated
+packages with these names as substitutes.
+
+## Development
+
+```bash
+git clone https://github.com/compas-dev/compas_rhino.git
+cd compas_rhino
+uv sync --group dev --group docs
+uv run pytest
+uv run mkdocs serve
+```
+
+Tests that need Rhino skip outside the application. Run `tests/test_compas3.py`
+inside Rhino to check drawing and geometry integration.

@@ -1,8 +1,7 @@
 import io
 import os
+import sys
 
-import compas
-import compas._os
 from compas_rhino.devtools import DevTools
 
 __version__ = "2.15.0"
@@ -22,18 +21,6 @@ GRASSHOPPER_PLUGIN_GUID = "b45a29b1-4343-4035-989e-044e8580d9cf"
 RHINOCYCLES_PLUGIN_GUID = "9bc28e9e-7a6c-4b8f-a0c6-3d05e02d1b97"
 
 unload_modules = DevTools.unload_modules
-
-__all_plugins__ = [
-    "compas_rhino.geometry.booleans",
-    "compas_rhino.geometry.trimesh_curvature",
-    "compas_rhino.geometry.trimesh_slicing",
-    "compas_rhino.install",
-    "compas_rhino.uninstall",
-    "compas_rhino.scene",
-    "compas_rhino.geometry.curves",
-    "compas_rhino.geometry.surfaces",
-    "compas_rhino.geometry.brep",
-]
 
 
 # =============================================================================
@@ -131,10 +118,10 @@ def _try_remove_bootstrapper(path):
 # def _get_default_rhino_executable_path(version):
 #     version = _check_rhino_version(version)
 
-#     if compas.WINDOWS:
+#     if (sys.platform == "win32"):
 #         path = _get_default_rhino_executable_path_windows(version)
 
-#     elif compas.OSX:
+#     elif (sys.platform == "darwin"):
 #         path = _get_default_rhino_executable_path_mac(version)
 
 #     else:
@@ -169,10 +156,10 @@ def _get_rhino_application_folder(version):
     version = _check_rhino_version(version)
     version = version.split(".")[0]  # take the major only
 
-    if compas.WINDOWS:
+    if sys.platform == "win32":
         app = os.path.join(os.getenv("ProgramFiles"), "Rhino {}".format(version))  # type: ignore
 
-    elif compas.OSX:
+    elif sys.platform == "darwin":
         paths = {
             "5": ["/", "Applications", "Rhinoceros.app"],
             "6": ["/", "Applications", "Rhinoceros.app"],
@@ -208,10 +195,10 @@ def _get_rhino_application_folder(version):
 
 
 def _get_rhino_appdata_folder():
-    if compas.WINDOWS:
+    if sys.platform == "win32":
         app = os.path.join(os.getenv("APPDATA"), "McNeel", "Rhinoceros")  # type: ignore
 
-    elif compas.OSX:
+    elif sys.platform == "darwin":
         app = os.path.join(os.getenv("HOME"), "Library", "Application Support", "McNeel", "Rhinoceros")  # type: ignore
 
     else:
@@ -255,10 +242,10 @@ def _get_rhino_scripts_path(version):
 def _get_rhino_managedplugins_path(version):
     app = _get_rhino_application_folder(version)
 
-    if compas.WINDOWS:
+    if sys.platform == "win32":
         managedplugins_path = os.path.join(app, "Plug-ins")
 
-    elif compas.OSX:
+    elif sys.platform == "darwin":
         managedplugins_path = os.path.join(
             app,
             "Contents",
@@ -291,10 +278,10 @@ def _get_rhino_plugins_path(version):
     appdata = _get_rhino_appdata_folder()
     version = _check_rhino_version(version)
 
-    if compas.WINDOWS:
+    if sys.platform == "win32":
         plugins_path = os.path.join(appdata, "{}".format(version), "Plug-ins")
 
-    elif compas.OSX:
+    elif sys.platform == "darwin":
         if version == "5.0":
             plugins_path = os.path.join(appdata, "MacPlugIns")
         else:
@@ -352,10 +339,10 @@ def _get_rhino_ironpythonplugin_path(version):
 def _get_rhino_grasshopperplugin_path(version):
     version = _check_rhino_version(version)
 
-    if compas.WINDOWS:
+    if sys.platform == "win32":
         gh_path = os.path.join(os.getenv("APPDATA"), "Grasshopper")  # type: ignore
 
-    elif compas.OSX:
+    elif sys.platform == "darwin":
         gh_path = os.path.join(
             _get_rhino_plugins_path(version),
             "Grasshopper ({})".format(GRASSHOPPER_PLUGIN_GUID),
@@ -382,10 +369,10 @@ def _get_rhino_grasshopperplugin_path(version):
 # def _get_default_rhino_ironpython_path(version):
 #     version = _check_rhino_version(version)
 
-#     if compas.WINDOWS:
+#     if (sys.platform == "win32"):
 #         path = _get_default_rhino_ironpython_path_windows(version)
 
-#     elif compas.OSX:
+#     elif (sys.platform == "darwin"):
 #         path = _get_default_rhino_ironpython_path_mac(version)
 
 #     else:
@@ -420,10 +407,10 @@ def _get_default_rhino_cpython_path(version):
     if version != "8.0":
         raise NotImplementedError
 
-    if compas.WINDOWS:
+    if sys.platform == "win32":
         path = _get_default_rhino_cpython_path_windows(version)
 
-    elif compas.OSX:
+    elif sys.platform == "darwin":
         path = _get_default_rhino_cpython_path_mac(version)
 
     else:
@@ -462,10 +449,10 @@ def _get_default_rhino_ironpython_sitepackages_path(version):
     if version != "8.0":
         raise NotImplementedError
 
-    if compas.OSX:
+    if sys.platform == "darwin":
         path = _get_default_rhino_ironpython_sitepackages_path_mac(version)
 
-    elif compas.WINDOWS:
+    elif sys.platform == "win32":
         path = _get_default_rhino_ironpython_sitepackages_path_windows(version)
 
     else:
@@ -504,10 +491,10 @@ def _get_default_rhino_cpython_sitepackages_path(version):
     if version != "8.0":
         raise NotImplementedError
 
-    if compas.OSX:
+    if sys.platform == "darwin":
         path = _get_default_rhino_cpython_sitepackages_path_mac(version)
 
-    elif compas.WINDOWS:
+    elif sys.platform == "win32":
         path = _get_default_rhino_cpython_sitepackages_path_windows(version)
 
     else:
@@ -543,10 +530,10 @@ def _get_default_rhino_cpython_sitepackages_path_windows(version):
 def _get_rhino_ironpython_lib_path(version):
     version = _check_rhino_version(version)
 
-    if compas.WINDOWS:
+    if sys.platform == "win32":
         ipy_lib_path = _get_rhino_ironpython_lib_path_win32(version)
 
-    elif compas.OSX:
+    elif sys.platform == "darwin":
         ipy_lib_path = _get_rhino_ironpython_lib_path_mac(version)
 
     else:

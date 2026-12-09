@@ -1,7 +1,8 @@
+from functools import cache
+
 from compas.datastructures import Mesh
 from compas.geometry import NurbsSurface
 from compas.geometry import Surface
-from compas.utilities import memoize
 
 from .geometry import point_to_compas
 
@@ -19,7 +20,7 @@ def surface_to_rhino(surface):
     Rhino.Geometry.Surface
 
     """
-    return surface.native_surface
+    return surface.native_surface.Duplicate()
 
 
 def surface_to_compas(surface, try_nurbs=True):
@@ -80,7 +81,7 @@ def surface_to_compas_mesh(surface, nu, nv=None, weld=False, cls=None):
     du = (domain_u[1] - domain_u[0]) / (nu)
     dv = (domain_v[1] - domain_v[0]) / (nv)
 
-    @memoize
+    @cache
     def point_at(i, j):
         return point_to_compas(surface.PointAt(i, j))
 

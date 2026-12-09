@@ -1,20 +1,23 @@
-name: Documentation
+name: docs
+
 on:
   push:
+    branches: [main]
   pull_request:
+
 permissions:
   contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  docs:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: compas-dev/compas-actions/docs@v2
         with:
-          python-version: "3.12"
-      - run: python -m pip install "mkdocs>=1.6,<2"
-      - run: python -m mkdocs build --strict
-      - uses: actions/upload-artifact@v4
-        with:
-          name: documentation
-          path: site/
+          python-version: "3.13"
+          dependency-groups: docs
+          strict: true

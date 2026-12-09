@@ -1,10 +1,10 @@
 from itertools import groupby
 
 import Rhino.Geometry  # type: ignore
-
 from compas.geometry import NurbsSurface
 from compas.geometry import knots_and_mults_to_knotvector
 from compas.itertools import flatten
+
 from compas_rhino.conversions import cylinder_to_rhino
 from compas_rhino.conversions import frame_to_rhino_plane
 from compas_rhino.conversions import plane_to_rhino
@@ -141,7 +141,7 @@ class RhinoNurbsSurface(RhinoSurface, NurbsSurface):
     @property
     def __data__(self):
         return {
-            "points": [[point.__data__ for point in row] for row in self.points],  # type: ignore
+            "control_points": [[point.__data__ for point in row] for row in self.points],  # type: ignore
             "weights": self.weights,
             "knots_u": self.knots_u,
             "knots_v": self.knots_v,
@@ -156,6 +156,22 @@ class RhinoNurbsSurface(RhinoSurface, NurbsSurface):
     # ==============================================================================
     # Properties
     # ==============================================================================
+
+    @classmethod
+    def __from_data__(cls, data):
+        """Rebuild the internal Rhino adapter from canonical NURBS data."""
+        return cls.from_parameters(
+            data["control_points"],
+            data["weights"],
+            data["knots_u"],
+            data["knots_v"],
+            data["mults_u"],
+            data["mults_v"],
+            data["degree_u"],
+            data["degree_v"],
+            data["is_periodic_u"],
+            data["is_periodic_v"],
+        )
 
     @property
     def points(self):

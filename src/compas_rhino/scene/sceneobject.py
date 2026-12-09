@@ -3,37 +3,49 @@ import scriptcontext as sc  # type: ignore
 import System  # type: ignore
 
 import compas_rhino.layers
-from compas.scene import SceneObject
 
 from .helpers import ensure_layer
 
 
-class RhinoSceneObject(SceneObject):
-    """Base class for all Rhino scene objects.
+class RhinoSceneObject:
+    """Transient helper drawing a stable scene object in the active Rhino document.
+
+    Attribute reads that the helper does not define, such as `item`, `color`,
+    or `worldtransformation`, resolve on the stable scene object.
 
     Parameters
     ----------
-    layer : str, optional
-        A layer name.
-    group : str, optional
-        The name of the group to add the mesh components. The group will be created if not already present.
-        Default is ``None``.
-    **kwargs : dict, optional
-        Additional keyword arguments.
+    sceneobject : :class:`compas.scene.SceneObject`
+        The stable scene object to draw.
 
     Attributes
     ----------
+    sceneobject : :class:`compas.scene.SceneObject`
+        The stable scene object to draw.
     layer : str
-        The name of the layer.
+        The name of the layer. Objects are drawn on the current layer when ``None``.
     group : str
         The name of the group.
+    guids : list[System.Guid]
+        The GUIDs of the Rhino objects created by the last draw.
 
     """
 
-    def __init__(self, layer=None, group=None, **kwargs):
-        super(RhinoSceneObject, self).__init__(**kwargs)
-        self.layer = layer
-        self.group = group
+    layer = None
+    group = None
+
+    def __init__(self, sceneobject):
+        self.sceneobject = sceneobject
+        self._guids = []
+
+    def __getattr__(self, name):
+        if name == "sceneobject":
+            raise AttributeError(name)
+        return getattr(self.sceneobject, name)
+
+    @property
+    def guids(self):
+        return self._guids
 
     def get_group(self, name):
         """Find the group with the given name, or create a new one.

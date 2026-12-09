@@ -9,7 +9,6 @@ merge history survive; hashes change because unrelated files and commits are
 removed. The repository includes a commit map and an original source blob
 inventory under `provenance`.
 
-See HISTORY.md in the repository for reproduction instructions, AUTHORS.md for
-contributors, and TODO.md for the COMPAS 3.x migration checklist. In particular,
-plugin discovery, removed core helpers, geometry APIs, scene objects, and the
-host/Python support matrix require validation before declaring COMPAS 3.x support.
+See HISTORY.md in the repository for reproduction instructions and AUTHORS.md for
+contributors. The package shipped inside COMPAS until 2.16.0. The first standalone release is
+3.0.0, for COMPAS 3.

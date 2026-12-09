@@ -1,13 +1,12 @@
 import scriptcontext as sc  # type: ignore
 
-from compas.scene import GeometryObject
 from compas_rhino.conversions import capsule_to_rhino_brep
 from compas_rhino.conversions import transformation_to_rhino
 
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoCapsuleObject(RhinoSceneObject, GeometryObject):
+class RhinoCapsuleObject(RhinoSceneObject):
     """Scene object for drawing capsule shapes."""
 
     def draw(self):

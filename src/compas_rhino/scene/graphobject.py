@@ -4,31 +4,30 @@ import scriptcontext as sc  # type: ignore
 import compas_rhino
 import compas_rhino.objects
 from compas.geometry import Line
-from compas.scene import GraphObject
 from compas_rhino.conversions import line_to_rhino
 from compas_rhino.conversions import point_to_rhino
 
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoGraphObject(RhinoSceneObject, GraphObject):
+class RhinoGraphObject(RhinoSceneObject):
     """Scene object for drawing graph data structures.
 
     Parameters
     ----------
+    sceneobject : :class:`compas.scene.GraphObject`
+        The stable scene object to draw.
     nodegroup : str, optional
         The name of the group for the nodes.
     edgegroup : str, optional
         The name of the group for the edges.
     edgedirection : bool, optional
         Flag for drawing the edges with an arrow indicating the direction.
-    **kwargs : dict, optional
-        Additional keyword arguments.
 
     """
 
-    def __init__(self, nodegroup=None, edgegroup=None, edgedirection=False, **kwargs):
-        super(RhinoGraphObject, self).__init__(**kwargs)
+    def __init__(self, sceneobject, nodegroup=None, edgegroup=None, edgedirection=False):
+        super().__init__(sceneobject)
         self._guids_nodes = None
         self._guids_edges = None
         self._guids_nodelabels = None

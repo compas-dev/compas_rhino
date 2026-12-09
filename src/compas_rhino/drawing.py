@@ -132,7 +132,7 @@ def draw_points(points, **kwargs):
 
     Parameters
     ----------
-    labels : list[dict]
+    points : list[dict]
         A list of point dictionaries.
         See Notes, for more information about the structure of the dict.
 
@@ -191,7 +191,7 @@ def draw_lines(lines, **kwargs):
 
     Parameters
     ----------
-    labels : list[dict]
+    lines : list[dict]
         A list of line dictionaries.
         See Notes, for more information about the structure of the dict.
 
@@ -263,7 +263,7 @@ def draw_geodesics(geodesics, **kwargs):
 
     Parameters
     ----------
-    labels : list[dict]
+    geodesics : list[dict]
         A list of geodesic dictionaries.
         See Notes, for more information about the structure of the dict.
 
@@ -333,7 +333,7 @@ def draw_polylines(polylines, **kwargs):
 
     Parameters
     ----------
-    labels : list[dict]
+    polylines : list[dict]
         A list of polyline dictionaries.
         See Notes, for more information about the structure of the dict.
 

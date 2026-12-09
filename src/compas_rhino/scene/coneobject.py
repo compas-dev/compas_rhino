@@ -1,13 +1,12 @@
 import scriptcontext as sc  # type: ignore
 
-from compas.scene import GeometryObject
 from compas_rhino.conversions import cone_to_rhino_brep
 from compas_rhino.conversions import transformation_to_rhino
 
 from .sceneobject import RhinoSceneObject
 
 
-class RhinoConeObject(RhinoSceneObject, GeometryObject):
+class RhinoConeObject(RhinoSceneObject):
     """Scene object for drawing cone shapes."""
 
     def draw(self):

@@ -3,20 +3,11 @@ import scriptcontext as sc  # type: ignore
 
 from compas_rhino.layers import create_layers_from_path
 
-try:
-    find_layer_by_fullpath = sc.doc.Layers.FindByFullPath
-except SystemError:
-    find_layer_by_fullpath = None
-
 
 def ensure_layer(layerpath):
     if not rs.IsLayer(layerpath):
         create_layers_from_path(layerpath)
-    if find_layer_by_fullpath:
-        index = find_layer_by_fullpath(layerpath, True)
-    else:
-        index = 0
-    return index
+    return sc.doc.Layers.FindByFullPath(layerpath, True)
 
 
 def ngon(v):

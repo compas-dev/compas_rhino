@@ -15,4 +15,3 @@
 - Complete optional NURBS fills/STEP operations and Brep healing/classification.
 - Define compound solids with nested cavity shells; current topology exposes
   connected native shells and independently closed components.
-- Audit historical installer defaults and the dependency on GH assets.

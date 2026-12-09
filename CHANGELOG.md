@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remove the legacy installers `compas_rhino.install`, `compas_rhino.uninstall`, `compas_rhino.install_plugin`, `compas_rhino.uninstall_plugin`, `compas_rhino.install_with_pip` and `compas_rhino.print_python_path`, with the installer constants (`INSTALLABLE_PACKAGES`, `SUPPORTED_VERSIONS`, `DEFAULT_VERSION`, `INSTALLED_VERSION`, `INSTALLATION_ARGUMENTS` and the plugin GUIDs) and the private path and bootstrapper helpers. Install `compas_rhino` in Rhino 8 with `# r: compas_rhino` or pip instead.
 - Remove `compas_rhino.__all_plugins__`, which COMPAS 3 no longer reads. Plugins are registered through the `compas.plugins` entry points.
 - Update the end year of the copyright in `LICENSE` to 2026.
 - Rewrite the installation, development and release instructions for the PyPI package and uv, and drop the pre-release development notes.

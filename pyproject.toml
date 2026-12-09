@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "compas_rhino"
-version = "3.0.0.dev0"
+dynamic = ["version"]
 description = "Rhino integration for the COMPAS framework"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -20,9 +20,19 @@ classifiers = [
 ]
 dependencies = ["compas>=3,<4"]
 
-[project.optional-dependencies]
-dev = ["build", "invoke", "pytest", "ruff", "twine", "tomli; python_version < '3.11'"]
-docs = ["mkdocs>=1.6,<2"]
+[project.urls]
+Homepage = "https://compas.dev/compas_rhino"
+Documentation = "https://compas.dev/compas_rhino"
+Repository = "https://github.com/compas-dev/compas_rhino"
+Changelog = "https://github.com/compas-dev/compas_rhino/blob/main/CHANGELOG.md"
+Issues = "https://github.com/compas-dev/compas_rhino/issues"
+
+[dependency-groups]
+dev = ["build", "invoke", "pytest", "ruff", "twine"]
+docs = ["mike", "mkdocs-material", "mkdocstrings[python]"]
+
+[tool.setuptools.dynamic]
+version = { attr = "compas_rhino.__version__" }
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -57,3 +67,19 @@ force-single-line = true
 compas_rhino = "compas_rhino._plugins"
 compas_rhino_nurbs = "compas_rhino._nurbs_plugins"
 compas_rhino_brep = "compas_rhino._brep_plugins"
+
+[tool.bumpversion]
+current_version = "2.15.0"
+message = "Bump version to {new_version}"
+commit = true
+tag = true
+
+[[tool.bumpversion.files]]
+filename = "src/compas_rhino/__init__.py"
+search = '__version__ = "{current_version}"'
+replace = '__version__ = "{new_version}"'
+
+[[tool.bumpversion.files]]
+filename = "CHANGELOG.md"
+search = "## Unreleased"
+replace = "## [{new_version}] {now:%Y-%m-%d}"

@@ -1,19 +1,13 @@
 """Verify that built distributions preserve all package source files and assets."""
 
 import tarfile
-
-try:
-    import tomllib
-except ImportError:
-    import tomli as tomllib
 import zipfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-project = tomllib.loads((root / "pyproject.toml").read_text())["project"]
-stem = project["name"].replace("-", "_") + "-" + project["version"]
-wheel_path = root / "dist" / (stem + "-py3-none-any.whl")
-sdist_path = root / "dist" / (stem + ".tar.gz")
+(wheel_path,) = (root / "dist").glob("compas_rhino-*-py3-none-any.whl")
+(sdist_path,) = (root / "dist").glob("compas_rhino-*.tar.gz")
+stem = sdist_path.name.removesuffix(".tar.gz")
 files = [path for path in (root / "src/compas_rhino").rglob("*") if path.is_file() and "__pycache__" not in path.parts and path.suffix not in {".pyc", ".pyo"}]
 with zipfile.ZipFile(wheel_path) as wheel, tarfile.open(sdist_path) as sdist:
     for path in files:

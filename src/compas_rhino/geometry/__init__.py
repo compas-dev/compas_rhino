@@ -23,3 +23,21 @@ from .trimesh_curvature import trimesh_mean_curvature
 from .trimesh_curvature import trimesh_principal_curvature
 
 from .trimesh_slicing import trimesh_slice
+
+__all__ = [
+    "RhinoNurbsCurve",
+    "RhinoNurbsSurface",
+    "RhinoBrep",
+    "RhinoBrepLoop",
+    "RhinoBrepVertex",
+    "RhinoBrepFace",
+    "RhinoBrepEdge",
+    "RhinoBrepTrim",
+    "boolean_difference_mesh_mesh",
+    "boolean_union_mesh_mesh",
+    "boolean_intersection_mesh_mesh",
+    "trimesh_gaussian_curvature",
+    "trimesh_mean_curvature",
+    "trimesh_principal_curvature",
+    "trimesh_slice",
+]

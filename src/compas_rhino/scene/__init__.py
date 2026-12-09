@@ -140,3 +140,30 @@ def register_scene_operations():
     register_scene_operation("Rhino", SceneObject, "draw", draw)
     register_scene_operation("Rhino", SceneObject, "clear", clear)
     register_scene_context_detector("Rhino", is_running)
+
+__all__ = [
+    "RhinoBoxObject",
+    "RhinoBrepObject",
+    "RhinoCapsuleObject",
+    "RhinoCircleObject",
+    "RhinoConeObject",
+    "RhinoCurveObject",
+    "RhinoCylinderObject",
+    "RhinoEllipseObject",
+    "RhinoFrameObject",
+    "RhinoGraphObject",
+    "RhinoLineObject",
+    "RhinoMeshObject",
+    "RhinoPlaneObject",
+    "RhinoPointcloudObject",
+    "RhinoPointObject",
+    "RhinoPolygonObject",
+    "RhinoPolyhedronObject",
+    "RhinoPolylineObject",
+    "RhinoSceneObject",
+    "RhinoSphereObject",
+    "RhinoSurfaceObject",
+    "RhinoTorusObject",
+    "RhinoVectorObject",
+    "RhinoVolMeshObject",
+]

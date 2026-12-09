@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remove `compas_rhino.__all_plugins__`, which COMPAS 3 no longer reads. Plugins are registered through the `compas.plugins` entry points.
 - Update the end year of the copyright in `LICENSE` to 2026.
 - Rewrite the installation, development and release instructions for the PyPI package and uv, and drop the pre-release development notes.
 - Build the docs with MkDocs Material, an API reference from the docstrings, and versions deployed with mike, with the COMPAS logo, favicon and version selector of the COMPAS docs.

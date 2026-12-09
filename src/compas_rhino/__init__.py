@@ -22,18 +22,6 @@ RHINOCYCLES_PLUGIN_GUID = "9bc28e9e-7a6c-4b8f-a0c6-3d05e02d1b97"
 
 unload_modules = DevTools.unload_modules
 
-__all_plugins__ = [
-    "compas_rhino.geometry.booleans",
-    "compas_rhino.geometry.trimesh_curvature",
-    "compas_rhino.geometry.trimesh_slicing",
-    "compas_rhino.install",
-    "compas_rhino.uninstall",
-    "compas_rhino.scene",
-    "compas_rhino.geometry.curves",
-    "compas_rhino.geometry.surfaces",
-    "compas_rhino.geometry.brep",
-]
-
 
 # =============================================================================
 # =============================================================================

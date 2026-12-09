@@ -27,6 +27,11 @@ Repository = "https://github.com/compas-dev/compas_rhino"
 Changelog = "https://github.com/compas-dev/compas_rhino/blob/main/CHANGELOG.md"
 Issues = "https://github.com/compas-dev/compas_rhino/issues"
 
+[project.entry-points."compas.plugins"]
+compas_rhino = "compas_rhino._plugins"
+compas_rhino_nurbs = "compas_rhino._nurbs_plugins"
+compas_rhino_brep = "compas_rhino._brep_plugins"
+
 [dependency-groups]
 dev = ["build", "invoke", "pytest", "ruff", "twine"]
 docs = ["mike", "mkdocs-material", "mkdocstrings[python]"]
@@ -62,11 +67,6 @@ select = ["E", "F", "I"]
 
 [tool.ruff.lint.isort]
 force-single-line = true
-
-[project.entry-points."compas.plugins"]
-compas_rhino = "compas_rhino._plugins"
-compas_rhino_nurbs = "compas_rhino._nurbs_plugins"
-compas_rhino_brep = "compas_rhino._brep_plugins"
 
 [tool.bumpversion]
 current_version = "2.15.0"

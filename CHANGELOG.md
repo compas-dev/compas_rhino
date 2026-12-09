@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Run CI and releases with `compas-actions` v2: lint, tests on Python 3.9 to 3.14, and distribution checks on every pull request; release pull requests from the `prepare release` workflow; publishing to PyPI with trusted publishing, a GitHub release and versioned docs when a release pull request merges.
 - Manage the project with uv: dependency groups replace the `dev` and `docs` extras, and `uv.lock` pins the environments. The version is read from `compas_rhino.__version__` and bumped with bump-my-version, starting from `2.15.0`, the version the extracted code reported.
 - Serialize core `Brep` objects with native Rhino BReps through the RhinoCommon BRep interchange codec, registered as the `rhino` reader and writer of COMPAS core. The codec writes millimetres, so declare `units="mm"` and read with `brep_json_context(backend="rhino")`. Remove the `brep-serialization` plugins, which core no longer declares.
 - Look up the Rhino document when `compas_rhino.objects`, `compas_rhino.layers`, and the scene helpers are called instead of when they are imported, so `Scene()` works inside Grasshopper components, whose proxy document rejects object table access. Purging no longer falls back for Rhino versions without `Purge`.

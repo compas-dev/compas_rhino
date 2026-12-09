@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Build the docs with MkDocs Material, an API reference from the docstrings, and versions deployed with mike, with the COMPAS logo, favicon and version selector of the COMPAS docs.
 - Fix the documented parameter names of `draw_points`, `draw_lines`, `draw_geodesics`, `draw_polylines`, `RhinoBrep.from_cylinder` and `RhinoBrep.from_pipe`.
 - Declare `__all__` in `compas_rhino.conversions`, `compas_rhino.geometry`, `compas_rhino.scene`, `compas_rhino.conduits` and the geometry subpackages, listing the names they re-export. Star imports now import only those names.
 - Run CI and releases with `compas-actions` v2: lint, tests on Python 3.9 to 3.14, and distribution checks on every pull request; release pull requests from the `prepare release` workflow; publishing to PyPI with trusted publishing, a GitHub release and versioned docs when a release pull request merges.

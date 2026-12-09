@@ -2,47 +2,37 @@
 
 Rhino integration for the COMPAS framework.
 
-This standalone repository preserves the package from COMPAS immediately before
-its removal in `7e009ac0dd6`. The extraction baseline is preserved in Git history; the working sources now
-include the COMPAS 3 migration. See [HISTORY.md](HISTORY.md) for provenance and history mapping.
+Until COMPAS 2, this package was part of the `compas` distribution. It was
+extracted with its Git history before its removal in `7e009ac0dd6`; see
+[HISTORY.md](HISTORY.md) for provenance.
 
-## Status and compatibility
+## Installation
 
-This checkout targets the COMPAS 3 development API and Python 3.9+.
-Live scene regression tests have been run in Rhino 8.36.
-See [the migration notes](docs/migration.md) for tested coverage and remaining
-limitations. Core and bindings advertise `3.0.0.dev0`; resolve their local
-editable checkouts together with `python -m pip install -e ../compas.remove-future-fix -e .`.
-Grasshopper also needs `-e ../compas_rhino`. Use the coordinated development
-profiles in the sibling `compas_framework` repository when working across packages.
+In Rhino 8, add `# r: compas_rhino` at the top of a Python 3 script. Elsewhere:
 
-Use an explicit scene context (`"Rhino"`).
-IronPython is unsupported. Existing legacy installers are retained for historical
-host assets; use pip for Python package installation.
+```bash
+pip install compas_rhino
+```
+
+Requires COMPAS 3 and Python 3.9+. IronPython is not supported. See the
+[documentation](https://compas.dev/compas_rhino/) and the
+[migration notes](docs/migration.md) for what changed since COMPAS 2.
 
 The [Rhino 8 BRep interchange bundle](docs/modules.md#brep-interchange) runs in
 Rhino's embedded CPython. It exchanges plain BRep JSON with an external
 COMPAS 3 process, including the OCC codec.
 
-## Development installation
+## Development
 
 ```bash
-python -m pip install -e ".[dev,docs]"
-invoke test
-invoke lint
-invoke build
-invoke docs
+uv sync --group dev --group docs
+uv run pytest
+uv run ruff check .
+uv run mkdocs serve
 ```
 
-Use a clean, disposable environment. COMPAS 2.x also bundles these integration
-modules; install the standalone integrations after COMPAS and recreate the
-environment when switching versions rather than uninstalling overlapping packages. For development against a local COMPAS checkout, install
-that checkout editable first, provided its API matches the dependency constraint.
-See the migration notes for host-specific limitations and validation commands.
-
-Host modules such as `Rhino`, `Grasshopper`, `System`, `rhinoscriptsyntax`,
-`scriptcontext`, `bpy`, and `mathutils` come from the host application. Do not
-install unrelated packages with these names as substitutes.
+Host modules such as `Rhino`, `System`, `rhinoscriptsyntax` and `scriptcontext`
+come from Rhino. Do not install unrelated packages with these names as substitutes.
 
 ## Repository layout
 
@@ -52,7 +42,7 @@ install unrelated packages with these names as substitutes.
 - `archive/compas-docs`: host-specific documentation recovered from COMPAS.
 - `provenance`: original blob inventory and original-to-filtered commit maps.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for checks and release setup.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for checks and releases.
 
 ## License
 

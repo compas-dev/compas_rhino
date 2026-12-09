@@ -479,12 +479,12 @@ class RhinoBrep(Brep):
 
     @classmethod
     def from_cylinder(cls, cylinder):
-        """Create a RhinoBrep from a box.
+        """Create a RhinoBrep from a cylinder.
 
         Parameters
         ----------
-        box : :class:`compas.geometry.Box`
-            The box geometry of the brep.
+        cylinder : :class:`compas.geometry.Cylinder`
+            The cylinder geometry of the brep.
 
         Returns
         -------
@@ -644,8 +644,8 @@ class RhinoBrep(Brep):
 
         Parameters
         ----------
-        curve : :class:`compas.geometry.Curve`
-            The curve to extrude
+        path : :class:`compas.geometry.Curve`
+            The curve to extrude along.
         radius : float
             The radius of the pipe.
         cap_mode : literal('none', 'flat', 'round'), optional

@@ -1,6 +1,6 @@
 from compas_rhino.devtools import DevTools
 
-__version__ = "2.15.0"
+__version__ = "3.0.0"
 
 
 PURGE_ON_DELETE = True

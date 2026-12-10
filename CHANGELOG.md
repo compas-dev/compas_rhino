@@ -6,6 +6,8 @@
 
 ### Changed
 
+- Rewrite the README with current installation and documentation links, and badges for COMPAS Mission Control, the build, PyPI, Python versions, downloads and the license.
+
 ### Removed
 
 

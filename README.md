@@ -1,49 +1,60 @@
 # compas_rhino
 
-Rhino integration for the COMPAS framework.
+[![Made with COMPAS](https://compas.dev/badge.svg)](https://compas.dev/mission-control/#compas_rhino)
+[![build](https://github.com/compas-dev/compas_rhino/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/compas-dev/compas_rhino/actions/workflows/build.yml)
+[![PyPI](https://img.shields.io/pypi/v/compas_rhino.svg)](https://pypi.org/project/compas_rhino/)
+[![Python versions](https://img.shields.io/pypi/pyversions/compas_rhino.svg)](https://pypi.org/project/compas_rhino/)
+[![pip downloads](https://img.shields.io/pypi/dm/compas_rhino)](https://pypi.org/project/compas_rhino/)
+[![License](https://img.shields.io/github/license/compas-dev/compas_rhino.svg)](LICENSE)
 
-Until COMPAS 2, this package was part of the `compas` distribution. It was
-extracted with its Git history before its removal in `7e009ac0dd6`; see
-[HISTORY.md](HISTORY.md) for provenance.
+Rhino integration for the [COMPAS](https://compas.dev/) framework. It converts between COMPAS and RhinoCommon geometry, draws COMPAS scenes in the Rhino document, and implements COMPAS plugins such as Brep operations, mesh Booleans and the RhinoCommon BRep interchange codec.
+
+Until COMPAS 2, this package was part of the `compas` distribution. It now has
+its own repository, with its Git history preserved; see [HISTORY.md](HISTORY.md).
 
 ## Installation
 
-In Rhino 8, add `# r: compas_rhino` at the top of a Python 3 script. Elsewhere:
+In a Rhino 8 Python 3 script, add this line at the top:
+
+```python
+# r: compas_rhino
+```
+
+Outside Rhino:
 
 ```bash
 pip install compas_rhino
 ```
 
-Requires COMPAS 3 and Python 3.9+. IronPython is not supported. See the
-[documentation](https://compas.dev/compas_rhino/) and the
-[migration notes](docs/migration.md) for what changed since COMPAS 2.
+Requires COMPAS 3 and Python 3.9 or newer. IronPython is not supported.
 
-The [Rhino 8 BRep interchange bundle](docs/modules.md#brep-interchange) runs in
-Rhino's embedded CPython. It exchanges plain BRep JSON with an external
-COMPAS 3 process, including the OCC codec.
+See [Installation](https://compas.dev/compas_rhino/latest/installation/) for details and
+[Migration](https://compas.dev/compas_rhino/latest/migration/) for what changed since COMPAS 2.
+
+## Documentation
+
+- [Documentation](https://compas.dev/compas_rhino/)
+- [Changelog](CHANGELOG.md)
+- [COMPAS core](https://compas.dev/compas/)
+
+## Questions and feedback
+
+Ask questions on the [forum](https://forum.compas-framework.org/) and report
+bugs on the [issue tracker](https://github.com/compas-dev/compas_rhino/issues).
 
 ## Development
 
 ```bash
-uv sync --group dev --group docs
+uv sync --group docs
 uv run pytest
 uv run ruff check .
 uv run mkdocs serve
 ```
 
-Host modules such as `Rhino`, `System`, `rhinoscriptsyntax` and `scriptcontext`
-come from Rhino. Do not install unrelated packages with these names as substitutes.
-
-## Repository layout
-
-- `src/compas_rhino`: original integration code and assets.
-- `tests`: host-independent behavior checks and optional host smoke tests.
-- `docs`: standalone MkDocs documentation.
-- `archive/compas-docs`: host-specific documentation recovered from COMPAS.
-- `provenance`: original blob inventory and original-to-filtered commit maps.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for checks and releases.
+Host modules such as `Rhino`, `System`, `rhinoscriptsyntax` and `scriptcontext` come from Rhino; do not install unrelated packages with
+these names as substitutes. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
+checks and the release process.
 
 ## License
 
-MIT. The original COMPAS Association copyright notice is preserved in [LICENSE](LICENSE).
+MIT; see [LICENSE](LICENSE).

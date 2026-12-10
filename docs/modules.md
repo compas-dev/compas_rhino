@@ -1,6 +1,6 @@
 # Modules
 
-The recovered integration includes:
+`compas_rhino` includes:
 
 - `compas_rhino.conversions`: Convert geometry between COMPAS and Rhino.
 - `compas_rhino.geometry`: Rhino-backed curves, surfaces, Breps, and geometry operations.
@@ -9,11 +9,9 @@ The recovered integration includes:
 - `compas_rhino.drawing`: Low-level drawing helpers.
 - `compas_rhino.objects`: Rhino document object utilities.
 - `compas_rhino.layers`: Layer management.
-- `compas_rhino.install`: Historical host installation helpers.
 
-Host modules require the corresponding application APIs. Source docstrings and
-the archived COMPAS API pages remain available in the repository. Automated API
-rendering is deferred until the host imports and docstrings are migrated.
+These modules require Rhino. See the [API Reference](api/compas_rhino.conversions.md)
+for the documented functions and classes.
 
 ## BRep interchange
 
